@@ -26,4 +26,5 @@ The public site at clipnap.com. Next.js static export, Tailwind, Motion, Lenis. 
 ## Movement (the owner asked for more of it on 2026-12-28)
 - The six steps on the home page are small working screens (`src/components/sketches.tsx`). Everything in them is an example and nothing leaves the page: the record button never uses the visitor's camera.
 - `data-look` makes an element follow the pointer. Headings, lines and the word strip move with CSS scroll animations in `globals.css`; browsers without them show the finished state.
+- Opening: the raw clip plays for 2.8 seconds, then the filler words and pauses are struck out one by one and the gaps close at once. "Edit it for me" plays it again.
 - Whatever can be dragged also works with the keyboard. With "reduce motion" on, nothing moves by itself.

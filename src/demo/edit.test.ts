@@ -18,3 +18,9 @@ test('the finished edit reads as a sentence and is shorter', () => {
   assert.ok(length(left) < length(pieces(tokens, { pauses: false, fillers: false })) / 2);
   left.reduce((end, piece) => (assert.equal(piece.from, end), piece.to), 0);
 });
+
+test('an edit that is half done only cuts what comes before', () => {
+  const left = pieces(tokens, { pauses: true, fillers: true }, 4);
+  assert.deepEqual(left.map(({ id }) => id).slice(0, 4), [2, 3, 4, 5]);
+  assert.equal(length(left), length(pieces(tokens, { pauses: false, fillers: false })) - 520 - 1100);
+});

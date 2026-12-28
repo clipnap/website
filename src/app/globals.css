@@ -247,3 +247,13 @@ details[open]::details-content {
     transform: translateX(60%) rotate(200deg);
   }
 }
+
+/* A word being cut from the headline. */
+.strike {
+  animation: strike 0.22s ease-out both;
+}
+@keyframes strike {
+  from {
+    transform: scaleX(0);
+  }
+}

@@ -13,6 +13,9 @@ const rawLength = length(raw);
 type Tools = { pauses: boolean; fillers: boolean; captions: boolean; zoom: boolean };
 const off: Tools = { pauses: false, fillers: false, captions: false, zoom: false };
 const on: Tools = { pauses: true, fillers: true, captions: true, zoom: true };
+// Everything the edit takes out, in the order it goes.
+const cuts = tokens.flatMap(({ kind }, id) => (kind === 'word' ? [] : [id]));
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const names: Record<keyof Tools, string> = {
   pauses: 'Cut pauses',
   fillers: 'Cut filler words',
@@ -44,13 +47,16 @@ export function Demo() {
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(raw[0].id);
   const [mouth, setMouth] = useState(0);
+  // The word or silence about to be cut while the edit is being made. Infinity when it is not.
+  const [mark, setMark] = useState(Infinity);
+  const cutting = mark !== Infinity;
   const time = useRef(0);
-  const touched = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const head = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
 
   const { pauses, fillers } = tools;
-  const left = useMemo(() => pieces(tokens, { pauses, fillers }), [pauses, fillers]);
+  const left = useMemo(() => pieces(tokens, { pauses, fillers }, mark), [pauses, fillers, mark]);
   const words = useMemo(() => written(tokens, left), [left]);
   const total = length(left);
   const edited = Object.values(tools).some(Boolean);
@@ -66,6 +72,7 @@ export function Demo() {
   };
 
   useEffect(() => {
+    if (cutting) time.current = left.find(({ id }) => id === mark)!.from;
     show(Math.min(time.current, total));
     if (!playing || total === 0) return;
     let frame = 0;
@@ -78,27 +85,51 @@ export function Demo() {
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, left]);
-
-  // Plays the raw clip first, then makes the edit once, so everyone sees what the app is for.
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setPlaying(true);
-    const timer = setTimeout(() => {
-      if (!touched.current) apply(on);
-    }, 3400);
-    return () => clearTimeout(timer);
-  }, []);
 
   const apply = (next: Tools) => {
     time.current = 0;
     setTools(next);
   };
+
+  // Takes out one word or silence after the other, then plays the finished clip.
+  const edit = (step = 0) => {
+    if (step === cuts.length || still()) {
+      setMark(Infinity);
+      apply(on);
+      setPlaying(!still());
+      return;
+    }
+    setPlaying(false);
+    setTools({ ...off, pauses: true, fillers: true });
+    setMark(cuts[step]);
+    timer.current = setTimeout(() => edit(step + 1), 340);
+  };
+  const stop = () => {
+    clearTimeout(timer.current);
+    setMark(Infinity);
+  };
   const byUser = (change: () => void) => () => {
-    touched.current = true;
+    stop();
     change();
   };
+
+  // The visitor first sees the raw clip, then watches the edit happen. Waits for a tab opened in the background.
+  useEffect(() => {
+    if (still()) return;
+    const start = () => {
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', start);
+      setPlaying(true);
+      timer.current = setTimeout(edit, 2800);
+    };
+    document.addEventListener('visibilitychange', start);
+    start();
+    return () => {
+      document.removeEventListener('visibilitychange', start);
+      clearTimeout(timer.current);
+    };
+  }, []);
 
   const piece = left.find(({ id }) => id === current);
   const caption = tools.captions ? captionOf(left, words, current) : [];
@@ -116,7 +147,8 @@ export function Demo() {
           </div>
           <div className={place}>
             <div aria-hidden="true">
-              <Line left={left} words={words} current={current} />
+              {/* The headline stands still while words are struck out, then closes all the gaps at once. */}
+              {cutting ? <Line left={raw} words={rawText} mark={mark} /> : <Line left={left} words={words} current={current} />}
             </div>
             <motion.p layout="position" className={about}>
               {intro}
@@ -158,10 +190,10 @@ export function Demo() {
               {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 4.5v15l12-7.5z" />}
             </svg>
           </button>
-          <button type="button" className="button" onClick={byUser(() => apply(edited ? off : on))}>
+          <button type="button" className="button" onClick={byUser(() => (edited ? apply(off) : edit()))}>
             {edited ? 'Show the raw clip' : 'Edit it for me'}
           </button>
-          <p className="text-lg font-bold tabular-nums" aria-live="polite">
+          <p className="text-lg font-bold tabular-nums" aria-live={cutting ? 'off' : 'polite'}>
             {total === rawLength
               ? `${seconds(rawLength)} seconds, uncut`
               : `${seconds(rawLength)} seconds cut to ${seconds(total)}`}
@@ -188,10 +220,10 @@ export function Demo() {
         <div className="relative h-20 rounded-xl bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
           <div aria-hidden="true" className="flex h-full">
             {tokens.map(({ kind, ms }, id) => (
-              <Segment key={id} id={id} kind={kind} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
+              <Segment key={id} id={id} kind={kind} marked={id === mark} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
             ))}
           </div>
-          <div ref={head} aria-hidden="true" className="pointer-events-none absolute -inset-y-2 left-0 w-[3px] rounded-full bg-raspberry">
+          <div ref={head} aria-hidden="true" className={`pointer-events-none absolute -inset-y-2 left-0 w-[3px] rounded-full bg-raspberry ${cutting ? 'transition-[left] duration-200' : ''}`}>
             <div className="absolute -top-1 left-1/2 size-4 -translate-x-1/2 rounded-full bg-raspberry" />
           </div>
           <input
@@ -205,6 +237,7 @@ export function Demo() {
             aria-label="Position in the clip, in milliseconds"
             onPointerDown={byUser(() => setPlaying(false))}
             onChange={(event) => {
+              stop();
               setPlaying(false);
               show(Math.min(Number(event.target.value), Math.max(0, total - 1)));
             }}
@@ -220,11 +253,13 @@ function Line({
   left,
   words,
   current,
+  mark,
   hidden,
 }: {
   left: Piece[];
   words: Map<number, string>;
   current?: number;
+  mark?: number;
   hidden?: boolean;
 }) {
   const items = left.map(({ id, kind, ms }) => {
@@ -247,11 +282,12 @@ function Line({
       <motion.span
         key={id}
         layout="position"
-        exit={{ opacity: 0, scaleX: 0.1, transition: { duration: 0.2 } }}
+        exit={{ opacity: 0, y: '0.7em', rotate: 7, transition: { duration: 0.3, ease: 'easeIn' } }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         className={look}>
         {inside}
+        {mark !== undefined && id <= mark && kind !== 'word' && <i className="strike absolute -inset-x-[0.06em] top-1/2 h-[0.13em] origin-left rounded-full bg-raspberry" />}
       </motion.span>
     );
   });
@@ -265,13 +301,13 @@ function Line({
 const bars = Array.from({ length: 26 }, (_, i) => i);
 const wave = (id: number, bar: number) => 0.25 + 0.75 * Math.abs(Math.sin(id * 7.3 + bar * 1.9) * Math.cos(id + bar * 0.63));
 
-const Segment = ({ id, kind, width }: { id: number; kind: string; width: number }) => (
+const Segment = ({ id, kind, width, marked }: { id: number; kind: string; width: number; marked: boolean }) => (
   <div
     className="h-full overflow-hidden px-px transition-[width,padding] duration-500 ease-out"
     style={{ width: `${width}%`, paddingInline: width ? undefined : 0 }}>
     <div
       className={`flex h-full items-center gap-[2px] overflow-hidden rounded-md px-1 ${
-        kind === 'pause' ? 'silence text-[#4d3c58]' : kind === 'filler' ? 'bg-violet text-blush' : 'bg-[#3a2a44] text-moon'
+        marked ? 'bg-raspberry text-white' : kind === 'pause' ? 'silence text-[#4d3c58]' : kind === 'filler' ? 'bg-violet text-blush' : 'bg-[#3a2a44] text-moon'
       }`}>
       {kind !== 'pause' &&
         bars.map((bar) => (

@@ -24,12 +24,11 @@ export type Edit = { pauses: boolean; fillers: boolean };
 
 export type Piece = Token & { id: number; from: number; to: number; take: number };
 
-/** What is left after the edit, placed one after the other. `take` counts the cuts before a piece. */
-export function pieces(all: Token[], edit: Edit): Piece[] {
+/** What is left after the edit, placed one after the other. Only cuts before token `until`. `take` counts the cuts before a piece. */
+export function pieces(all: Token[], edit: Edit, until = Infinity): Piece[] {
   const left: Piece[] = [];
   all.forEach((token, id) => {
-    if (token.kind === 'pause' && edit.pauses) return;
-    if (token.kind === 'filler' && edit.fillers) return;
+    if (id < until && ((token.kind === 'pause' && edit.pauses) || (token.kind === 'filler' && edit.fillers))) return;
     const before = left.at(-1);
     const from = before?.to ?? 0;
     const take = before ? before.take + (before.id === id - 1 ? 0 : 1) : 0;
