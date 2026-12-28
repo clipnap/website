@@ -32,11 +32,11 @@ export default function Privacy() {
         <Address />
       </div>
 
-      <h2>The app is still in development</h2>
+      <h2>Before the release</h2>
       <p>
-        Clipnap is a test version, used by us and by people we invite. This policy describes what that version does today.
+        Clipnap is not in the app stores yet. This policy describes the version that we and the people we invite use today.
         It does not receive your videos, photos or sound, and it sends nothing about you to an artificial intelligence
-        service. When we add editing, captions or results, we will change this policy first and tell you in the app or by
+        service. Before the released app starts to handle your videos or results, we will change this policy first and tell you in the app or by
         email before your data is used in a new way.
       </p>
 
@@ -95,8 +95,8 @@ export default function Privacy() {
       </p>
       <ul>
         <li>see your basic account information. Today we read only the account number and the username</li>
-        <li>see your posts’ results. We need this for the results screens we are building, and we do not read them yet</li>
-        <li>publish posts. This is being built and tested on our own account. We do not post for you unless you ask</li>
+        <li>see your posts’ results. We need this to show you what works, and we do not read them yet</li>
+        <li>publish posts. So far we have used this only on our own account. We do not post for you unless you ask</li>
         <li>manage comments and messages, if Meta lists them. We do not use these permissions yet</li>
       </ul>
       <p>

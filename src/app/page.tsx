@@ -12,23 +12,12 @@ const rules = [
   ['No Clipnap logo on your videos', 'They are your videos. We put no mark on them.'],
 ];
 
-// What is true on this date. Move a line only after it was seen working.
-const standing = [
-  {
-    title: 'Works in our test version',
-    look: 'bg-plum text-moon',
-    items: ['Signing in with a code sent by email', 'Choosing what you need help with', 'Connecting an Instagram Business or Creator account', 'English and Croatian'],
-  },
-  {
-    title: 'Being built now',
-    look: 'bg-pink text-plum',
-    items: ['Cutting video by editing its words', 'Preview on the phone', 'Captions', 'Posting to Instagram, tried so far with one photo'],
-  },
-  {
-    title: 'Comes after that',
-    look: 'border-2 border-line text-plum',
-    items: ['Captions for posts, planning and scheduling', 'Results and what to do next', 'Release on the App Store and Google Play', 'More networks'],
-  },
+const goals = [
+  ['Edit my videos', 'Add your clips and get three versions of the video, each with the reason behind it. Pick one, change it, or start from your own description.'],
+  ['Post for me', 'The caption, the hashtags, the cover and the time are ready when the video is. Approve with one tap, or let it run by itself.'],
+  ['Come up with ideas', 'Every week brings new ideas for your topic, each with a first line, a list of shots and why it could work.'],
+  ['Show me what works', 'One short summary a week: what went well, what did not, and one thing to do next.'],
+  ['Run my clients’ accounts', 'Each brand has its own profile, tone, calendar and results, so nothing gets mixed up.'],
 ];
 
 export default function Home() {
@@ -46,7 +35,6 @@ export default function Home() {
             <h2 id="rules" className="display text-[clamp(2.3rem,5.2vw,5.5rem)]">
               It helps. You stay in charge.
             </h2>
-            <p className="mt-6 max-w-[36ch] text-lg text-slate">These are the rules we are building Clipnap by.</p>
           </div>
           <dl>
             {rules.map(([rule, why]) => (
@@ -58,33 +46,31 @@ export default function Home() {
           </dl>
         </section>
 
-        <section id="standing" aria-labelledby="standing-title" className="gutter pb-24 lg:pb-36">
-          <h2 id="standing-title" className="display max-w-[16ch] text-[clamp(2.3rem,5.2vw,5.5rem)]">
-            What works today, and what doesn’t yet
+        <section aria-labelledby="goals" className="gutter bg-plum py-24 text-moon lg:py-32">
+          <h2 id="goals" className="text-xl font-semibold text-mist">
+            What do you want off your plate?
           </h2>
-          <p className="mt-6 max-w-[56ch] text-lg text-slate">
-            As of December 28, 2026. You cannot download Clipnap yet, and nothing is for sale.
-          </p>
-          <div className="mt-12 grid gap-1.5 lg:grid-cols-[1.1fr_1.5fr_2fr]">
-            {standing.map(({ title, look, items }) => (
-              <div key={title} className={`rounded-2xl p-6 sm:p-8 ${look}`}>
-                <h3 className="font-display text-2xl font-bold tracking-tight">{title}</h3>
-                <ul className="mt-5 grid gap-3 text-lg leading-snug">
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
+          <div className="mt-6">
+            {goals.map(([goal, answer], index) => (
+              <details key={goal} name="goals" open={index === 0} className="group border-t border-violet last:border-b">
+                <summary className="display flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[clamp(1.8rem,5.4vw,5rem)] group-open:text-blush hover:text-blush [&::-webkit-details-marker]:hidden">
+                  {goal}
+                  <svg viewBox="0 0 24 24" className="size-[0.6em] flex-none transition-transform group-open:rotate-90" fill="currentColor" aria-hidden="true">
+                    <path d="M7 4.5v15l12-7.5z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                  </svg>
+                </summary>
+                <p className="max-w-[52ch] pb-8 text-xl leading-normal">{answer}</p>
+              </details>
             ))}
           </div>
         </section>
 
         <section aria-labelledby="write" className="gutter bg-raspberry py-24 text-white lg:py-32">
           <h2 id="write" className="display text-[clamp(2.3rem,5.2vw,5.5rem)]">
-            Want to try it early?
+            Be the first to try it
           </h2>
           <p className="mt-6 max-w-[48ch] text-xl leading-normal">
-            Write to us and say what you film. We answer when there is a version to test.
+            Clipnap is coming soon to the App Store and Google Play. Write to us and we will tell you when you can get it.
           </p>
           <a
             href={`mailto:${company.email}`}

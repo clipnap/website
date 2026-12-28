@@ -37,7 +37,7 @@ function captionOf(left: Piece[], words: Map<number, string>, current: number) {
 const place = 'col-start-1 row-start-1 self-center';
 const about = 'mt-7 max-w-[46ch] text-lg leading-normal text-mist';
 const intro =
-  'Clipnap is an app for people who make their own videos. We are building it now, and it is not in the app stores yet. This headline is a small demo: tap a word to cut it.';
+  'Clipnap is the app for people who make their own videos. It does the editing, the captions and the posting. Tap a word above to cut it. Coming soon for iPhone and Android.';
 
 export function Demo() {
   const [tools, setTools] = useState(off);
@@ -127,7 +127,7 @@ export function Demo() {
         </div>
 
         <div className="relative mx-auto grid w-full max-w-[34rem] place-items-center">
-          <Moon className="absolute top-1/2 left-1/2 aspect-square w-[min(112%,92vw,50svh)] lg:w-[112%] -translate-x-1/2 -translate-y-1/2" />
+          <Moon className="absolute top-1/2 left-1/2 aspect-square w-[min(112%,92vw,50svh)] lg:w-[min(112%,66svh)] -translate-x-1/2 -translate-y-1/2" />
           <div className="relative aspect-[9/16] h-[clamp(17rem,44svh,34rem)] lg:h-[clamp(20rem,58vh,34rem)] overflow-hidden rounded-[2rem] border-[7px] border-[#0c0810] [container-type:inline-size] bg-violet shadow-[0_30px_60px_-20px_#000]">
             <div className="size-full" style={{ transform: `scale(${scale})`, transformOrigin: '51% 42%' }}>
               <Speaker talking={mouth} asleep={piece?.kind === 'pause'} />

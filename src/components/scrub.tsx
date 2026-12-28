@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 
-/** Sketches of the planned app, one per step. */
+/** Simplified app screens, one per step. */
 const Film = () => (
   <div className="relative mx-auto aspect-[4/5] w-full max-w-[26rem] overflow-hidden rounded-3xl">
     <Speaker talking={0.6} />
@@ -97,7 +97,7 @@ const Post = () => (
 
 const Learn = () => (
   <figure>
-    <svg viewBox="0 0 400 230" className="w-full" role="img" aria-label="A sketch of a chart: most viewers leave four seconds into the video.">
+    <svg viewBox="0 0 400 230" className="w-full" role="img" aria-label="A chart: most viewers leave four seconds into the video.">
       <path d="M0 14C40 18 60 24 84 60C112 122 170 128 240 138S360 154 400 160V230H0Z" fill="#f9dde6" />
       <path d="M0 14C40 18 60 24 84 60C112 122 170 128 240 138S360 154 400 160" fill="none" stroke="#d91f63" strokeWidth="6" />
       <path d="M96 0V230" stroke="#1b1320" strokeWidth="2" strokeDasharray="5 6" />
@@ -114,12 +114,12 @@ const Learn = () => (
 );
 
 const steps = [
-  { name: 'Film', state: 'Planned', look: 'bg-violet text-moon', sketch: <Film />, title: 'You film', text: 'Talk to your phone the way you do now. Long pauses, false starts and “um” are fine.' },
-  { name: 'Edit', state: 'Being built', look: 'bg-raspberry text-white', sketch: <EditSketch />, title: 'It makes the edit', text: 'Pauses and filler words go, captions and zooms come in. You can also say what you want changed, or do it all by hand.' },
-  { name: 'Write', state: 'Planned', look: 'bg-pink text-plum', sketch: <Write />, title: 'It writes the caption', text: 'In your tone and the language you post in. A risky claim about health or money is flagged before anyone sees it.' },
-  { name: 'Schedule', state: 'Planned', look: 'bg-sun text-plum', sketch: <Schedule />, title: 'It plans the week', text: 'Every post has a day and a time, in your time zone. Move them around as you like.' },
-  { name: 'Post', state: 'Being built', look: 'bg-petal text-plum', sketch: <Post />, title: 'It posts, or asks first', text: 'Instagram comes first, other networks later. You choose whether a post waits for your OK.' },
-  { name: 'Learn', state: 'Planned', look: 'bg-white text-plum', sketch: <Learn />, title: 'It tells you what worked', text: 'And uses it for the next video. When there are too few posts to know, it says so.' },
+  { name: 'Film', look: 'bg-violet text-moon', sketch: <Film />, title: 'You film', text: 'Talk to your phone the way you do now. Long pauses, false starts and “um” are fine.' },
+  { name: 'Edit', look: 'bg-raspberry text-white', sketch: <EditSketch />, title: 'It makes the edit', text: 'Pauses and filler words go, captions and zooms come in. You can also say what you want changed, or do it all by hand.' },
+  { name: 'Write', look: 'bg-pink text-plum', sketch: <Write />, title: 'It writes the caption', text: 'In your tone and the language you post in. A risky claim about health or money is flagged before anyone sees it.' },
+  { name: 'Schedule', look: 'bg-sun text-plum', sketch: <Schedule />, title: 'It plans the week', text: 'Every post has a day and a time, in your time zone. Move them around as you like.' },
+  { name: 'Post', look: 'bg-petal text-plum', sketch: <Post />, title: 'It posts, or asks first', text: 'It goes straight to Instagram. You choose whether a post waits for your OK.' },
+  { name: 'Learn', look: 'bg-white text-plum', sketch: <Learn />, title: 'It tells you what worked', text: 'And uses it for the next video. When there are too few posts to know, it says so.' },
 ];
 
 // Widths on the strip, as parts of the window.
@@ -176,7 +176,7 @@ export function Scrub() {
   };
 
   return (
-    <section ref={section} aria-labelledby="steps" className="bg-plum" style={wide ? { height: `calc(100svh + ${distance}px)` } : undefined}>
+    <section id="how" ref={section} aria-labelledby="steps" className="bg-plum" style={wide ? { height: `calc(100svh + ${distance}px)` } : undefined}>
       <div className={wide ? 'sticky top-0 flex h-svh flex-col overflow-hidden' : ''}>
         <div ref={strip} className={wide ? 'flex min-h-0 w-max flex-1' : ''}>
           <div className={`gutter flex flex-col justify-center py-20 text-moon `} style={wide ? { width: `${intro * 100}vw` } : undefined}>
@@ -184,10 +184,10 @@ export function Scrub() {
               One video, from your phone to your feed
             </h2>
             <p className="mt-6 max-w-[44ch] text-lg text-mist">
-              This is what we are building, step by step. The pictures are sketches with made-up content.
+              Clipnap takes care of all six steps. You can step in at any of them. The screens show example content.
             </p>
           </div>
-          {steps.map(({ name, state, look, sketch, title, text }) => (
+          {steps.map(({ name, look, sketch, title, text }) => (
             <article
               key={name}
               className={`${look} ${
@@ -199,7 +199,6 @@ export function Scrub() {
               <div>
                 <h3 className="display text-[clamp(2.1rem,4.2vw,4.5rem)]">{title}</h3>
                 <p className="mt-5 max-w-[36ch] text-xl leading-normal">{text}</p>
-                <p className="mt-6 inline-block rounded-full border-2 border-current px-3.5 py-1 font-bold">{state}</p>
               </div>
               {sketch}
             </article>

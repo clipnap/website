@@ -49,10 +49,8 @@ export default function DataDeletion() {
         </li>
       </ol>
       <p>Removing Clipnap there stops our access, but it does not delete what we saved. For that, send the email.</p>
-      <h2>Later, in the app</h2>
-      <p>
-        We are building buttons for both of these into the app’s settings. Until they are there, email is the way. Read
-        more about what we keep in the <a href="/privacy">privacy policy</a>.
+      <p className="mt-10">
+        Read more about what we keep in the <a href="/privacy">privacy policy</a>.
       </p>
     </Page>
   );

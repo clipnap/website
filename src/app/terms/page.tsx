@@ -23,9 +23,9 @@ export default function Terms() {
           <p className="mt-4 text-base">In force from December 28, 2026.</p>
         </>
       }>
-      <h2>Clipnap is a test version</h2>
+      <h2>Before the release</h2>
       <p>
-        Clipnap is in development. Only we and people we invite can use it. Features can change, stop working or disappear,
+        Clipnap is not in the app stores yet. Until then, only we and people we invite can use it. Features can change, stop working or disappear,
         and saved work can be lost, so keep your own copies of your videos. Using it is free today. Nothing on this website
         is an offer to sell something. If we add paid plans, you will see the price and the conditions first, and you pay
         only if you agree to them.
@@ -58,7 +58,7 @@ export default function Terms() {
 
       <h2>Automatic suggestions</h2>
       <p>
-        We are building features that use artificial intelligence to edit and write. Such results can be wrong. Check them
+        When Clipnap edits or writes for you, it uses artificial intelligence. Its results can be wrong. Check them
         before you post, above all anything about health, money, law or other people. We do not promise views, followers or
         income.
       </p>
@@ -81,7 +81,7 @@ export default function Terms() {
       <h2>Ending it</h2>
       <p>
         You can stop at any time and <a href="/data-deletion">have your account deleted</a>. We can close or pause an
-        account that breaks these terms or puts others at risk, and we can end the test version. Where we can, we tell you
+        account that breaks these terms or puts others at risk, and we can end the service. Where we can, we tell you
         first, so that you can save your things.
       </p>
 

@@ -8,9 +8,11 @@ The public site at clipnap.com. Next.js static export, Tailwind, Motion, Lenis. 
 - `npm run build`: type check and the finished site in `out/`
 
 ## Content rules
-- Clipnap is in development. Never present an unfinished feature as available. What works is listed once, in `src/app/page.tsx` (`standing`), with a date.
+- The home page presents Clipnap as a finished product: no "planned" or "being built" labels and no progress list. The owner decided this on 2026-12-28.
+- Until the app is in the stores, "Coming soon" stays in the headline text and above the email address. Never claim users, reviews, results or a download that does not exist.
+- The legal pages are the exception: they say what is true today, because Meta and Apple compare them with the app.
 - The company is Edgewise Software LLC. Name, address and email live only in `src/company.ts` and must match the D-U-N-S record and the store accounts.
-- The legal pages describe what the app really does with data. When the app starts collecting something new, change `privacy` first and move its date.
+- When the app starts collecting something new, change `privacy` first and move its date.
 - No payments, logins, forms, cookies, analytics or requests to other servers. GitHub Pages forbids the first two, and the privacy page promises the rest.
 - Links are plain `<a>`. `next/link` asks for prefetch files that the static export names differently, and every page is small anyway.
 - Simple English, short sentences, "you".

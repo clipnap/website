@@ -22,7 +22,7 @@ export default function Contact() {
       }>
       <h2>Write to us</h2>
       <p>
-        One address for everything: questions, press, trying an early version, privacy requests and problems. Write to{' '}
+        One address for everything: questions, press, privacy requests and problems. Write to{' '}
         <Mail />.
       </p>
       <h2>Company details</h2>
@@ -45,7 +45,7 @@ export default function Contact() {
         </div>
         <div>
           <dt>Product</dt>
-          <dd>Clipnap, an app for iPhone and Android that is in development</dd>
+          <dd>Clipnap, an app for iPhone and Android, coming soon</dd>
         </div>
       </dl>
       <h2>Your data</h2>

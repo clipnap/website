@@ -10,7 +10,7 @@ const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree' });
 
 const description =
-  'Clipnap is an app in development for people who make their own videos. You film. It edits, captions, schedules and posts.';
+  'You film. Clipnap edits the video, writes the caption, plans the week and posts. Coming soon for iPhone and Android.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),

@@ -8,8 +8,8 @@ export const Header = ({ night = false }: { night?: boolean }) => (
       <Logo />
     </a>
     <nav aria-label="Main" className="flex gap-5 font-semibold sm:gap-8">
-      <a href="/#standing" className="flex min-h-11 items-center underline-offset-4 hover:underline">
-        Progress
+      <a href="/#how" className="flex min-h-11 items-center underline-offset-4 hover:underline">
+        How it works
       </a>
       <a href="/contact" className="flex min-h-11 items-center underline-offset-4 hover:underline">
         Contact
