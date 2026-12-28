@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { tool } from './edit';
-import { Chips, InPhone, useStill, useStory } from './story';
+import { Chips, InPhone, sheet, useStill, useStory } from './story';
 import { Title } from './talk';
 
 type Look = { light: number; angle: number; sock: boolean; text: boolean };
@@ -71,7 +71,7 @@ export function Photo() {
 
   return (
     <>
-      <InPhone step={3} className="mx-auto h-[26rem] wide:h-[min(62svh,40vw)]">
+      <InPhone step={3} className="mx-auto h-[26rem] feed:[--sit:11.5rem] wide:h-[min(62svh,40vw)]">
         <div className="relative size-full overflow-hidden bg-plum">
             <Shot look={look} thing={about.name} take={compare ? undefined : () => setLook({ ...look, sock: false })} />
             {compare && (
@@ -80,13 +80,13 @@ export function Photo() {
               </div>
             )}
             <p
-              className={`pointer-events-none absolute inset-x-[7%] rounded-[3cqw] bg-plum px-[4cqw] py-[3cqw] font-display text-[7.4cqw] leading-[1.12] font-extrabold text-white top-[11%] transition-[translate,opacity] duration-400 ${look.text ? '' : '-translate-y-6 opacity-0'}`}>
+              className={`pointer-events-none absolute inset-x-[7%] rounded-[3cqw] bg-plum px-[4cqw] py-[3cqw] font-display text-[7.4cqw] leading-[1.12] font-extrabold text-white top-[11%] feed:top-[52%] transition-[translate,opacity] duration-400 ${look.text ? '' : '-translate-y-6 opacity-0'}`}>
               {idea.hook}
             </p>
             {compare && (
               <>
                 <i aria-hidden="true" className="absolute inset-y-0 w-[3px] -translate-x-1/2 bg-white" style={{ left: `${split}%` }}>
-                  <b className="absolute top-1/2 left-1/2 grid size-[14cqw] -translate-1/2 place-items-center rounded-full bg-white text-[8cqw] text-plum not-italic">↔</b>
+                  <b className="absolute top-1/2 left-1/2 feed:top-3/4 grid size-[14cqw] -translate-1/2 place-items-center rounded-full bg-white text-[8cqw] text-plum not-italic">↔</b>
                 </i>
                 <input
                   type="range"
@@ -100,11 +100,11 @@ export function Photo() {
             )}
         </div>
       </InPhone>
-      <div className="rounded-3xl bg-plum p-5 text-moon sm:p-6">
+      <div className={`rounded-3xl bg-plum p-5 text-moon sm:p-6 ${sheet} feed:mt-auto`}>
         <Chips light label="How to edit the photo" names={['On your own', 'With help', 'Do it for me']} at={way} pick={reset} />
-        <div className="mt-5 min-h-56">
+        <div className="mt-5 min-h-56 feed:mt-3 feed:min-h-34">
           {way === 0 && (
-            <div className="grid gap-4 font-semibold">
+            <div className="grid gap-4 font-semibold feed:grid-cols-2 feed:gap-x-5 feed:gap-y-3">
               <label className="grid gap-1">
                 Light
                 <input id="light" type="range" min={0} max={100} value={look.light} onChange={(event) => setLook({ ...look, light: Number(event.target.value) })} className="h-7 w-full cursor-ew-resize accent-pink" />
@@ -135,7 +135,7 @@ export function Photo() {
             </div>
           )}
           {way === 1 && (
-            <ul className="grid gap-2">
+            <ul className="grid gap-2 feed:grid-cols-2">
               {fixes.map(({ wrong, fix, look: right, ok }) => {
                 const fixed = ok(look);
                 const keys = Object.keys(right) as (keyof Look)[];
@@ -145,7 +145,7 @@ export function Photo() {
                       type="button"
                       aria-pressed={fixed}
                       onClick={() => setLook({ ...look, ...(fixed ? Object.fromEntries(keys.map((key) => [key, taken[key]])) : right) })}
-                      className={`${tool} group flex w-full items-center justify-between gap-3 text-left`}>
+                      className={`${tool} group flex w-full items-center justify-between gap-3 text-left feed:h-full feed:flex-col feed:items-start feed:justify-center feed:gap-0 feed:px-3 feed:py-1.5 feed:text-[0.9375rem] feed:leading-snug`}>
                       {wrong}
                       <b className="text-blush group-aria-pressed:text-plum">{fixed ? 'Done' : fix}</b>
                     </button>

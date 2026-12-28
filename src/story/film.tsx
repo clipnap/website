@@ -17,9 +17,9 @@ export function Film() {
   const Way = [Camera, Voice, Drawn][way];
   return (
     <Step step={2} hint={hints[way]}>
-      <div className="grid gap-6">
-        <Chips light label="Way to make a video" names={ways} at={way} pick={setWay} />
-        <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] wide:gap-[3vw]">
+      <div className="grid gap-6 feed:contents">
+        <Chips bar light label="Way to make a video" names={ways} at={way} pick={setWay} />
+        <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:contents wide:gap-[3vw]">
           <Way said={said} />
         </div>
       </div>
@@ -27,6 +27,8 @@ export function Film() {
   );
 }
 
+/** On phones the words lie on a card over the picture. */
+const card = 'sm:min-h-72 feed:mt-auto feed:mb-3 feed:rounded-2xl feed:bg-plum/90 feed:p-4';
 const place = 'relative mx-auto h-[30rem] sm:h-[27rem] wide:h-[min(66svh,44vw)]';
 
 /** A record button for a drawn person. The visitor's own camera is never used. */
@@ -54,7 +56,7 @@ function Camera({ said }: { said: Said[] }) {
     <>
       <InPhone step={2} className={place}>
         <Speaker speaking={recording && said[at].out !== 'pause'} asleep={recording && said[at].out === 'pause'} />
-        <p className="absolute inset-x-[5%] top-[3%] rounded-[4cqw] bg-plum/88 p-[4cqw] text-center text-[6cqw] leading-tight font-semibold text-white/65">
+        <p className={`absolute inset-x-[5%] top-[3%] feed:top-[56%] ${taken ? 'feed:hidden' : ''} rounded-[4cqw] bg-plum/88 p-[4cqw] text-center text-[6cqw] leading-tight font-semibold text-white/65 feed:text-[5cqw]`}>
           {script.slice(line, line + 7).map(({ text }, index) => (
             <span key={line + index} className={line + index < read ? 'text-blush' : ''}>
               {text}{' '}
@@ -73,27 +75,29 @@ function Camera({ said }: { said: Said[] }) {
           <span className={`bg-raspberry transition-all duration-300 ${recording ? 'size-[8.5cqw] rounded-[2cqw]' : 'size-[16.5cqw] rounded-full'}`} />
         </button>
       </InPhone>
-      <div className="sm:min-h-72" aria-live="polite">
+      <div className={`${card} feed:mb-34!`} aria-live="polite">
+        <div className={taken ? '' : 'feed:hidden'}>
         <Title>
           {recording ? 'Recording' : taken ? `Got it. ${slips.length - pauses} filler words and ${pauses === 1 ? '1 long pause' : `${pauses} long pauses`}.` : 'Go on, press it'}
         </Title>
-        <p className="mt-2 max-w-[34ch] text-lg leading-normal">
+        </div>
+        <p className={`mt-2 max-w-[34ch] text-lg leading-normal feed:mt-0 feed:text-base ${recording || taken ? 'feed:hidden' : ''}`}>
           {recording ? 'Look what slips out.' : taken ? 'Leave them. Clipnap cuts them next.' : 'Your real camera stays off.'}
         </p>
-        <ul className="mt-5 flex min-h-12 flex-wrap items-start gap-2.5">
+        <ul className={`mt-5 flex min-h-12 flex-wrap items-start gap-2.5 feed:mt-0 feed:min-h-0 feed:gap-1.5 ${taken ? 'feed:hidden' : ''}`}>
           {slips.map(({ text, out }, index) => (
             <motion.li
               key={index}
               initial={{ x: '-9rem', y: '-2rem', scale: 0.2, rotate: -40, opacity: 0 }}
               animate={{ x: 0, y: 0, scale: 1, rotate: index % 2 ? 4 : -3, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 15 }}
-              className={`rounded-full px-4 py-1.5 text-xl font-extrabold ${out === 'pause' ? 'bg-moon/15 text-moon' : 'bg-blush text-plum'}`}>
+              className={`rounded-full px-4 py-1.5 text-xl font-extrabold feed:px-3 feed:py-0.5 feed:text-lg ${out === 'pause' ? 'bg-moon/15 text-moon' : 'bg-blush text-plum'}`}>
               {out === 'pause' ? `pause ${text}` : text.replace(',', '')}
             </motion.li>
           ))}
         </ul>
         {taken && (
-          <button type="button" className="button mt-6" onClick={() => goTo(3)}>
+          <button type="button" className="button mt-6 feed:mt-3 feed:w-full" onClick={() => goTo(3)}>
             Go to the edit
           </button>
         )}
@@ -121,7 +125,7 @@ function Voice({ said }: { said: Said[] }) {
   return (
     <>
       <InPhone step={2} className={place}>
-        <div className="grid size-full place-content-center justify-items-center gap-[9cqw] bg-petal">
+        <div className="grid size-full place-content-center justify-items-center gap-[9cqw] bg-petal feed:pt-[24cqw]">
           <button
             type="button"
             onClick={() => {
@@ -143,19 +147,19 @@ function Voice({ said }: { said: Said[] }) {
           </div>
         </div>
       </InPhone>
-      <div className="sm:min-h-72" aria-live="polite">
+      <div className={card} aria-live="polite">
         <Title>{listening ? 'Listening' : found ? 'Found the point' : 'Tell it like a voice message'}</Title>
         {found && !listening ? (
           <>
             <p className="mt-2 max-w-[34ch] text-xl leading-snug">“{idea.hook}”</p>
-            <ul className="my-4 grid max-w-xs gap-2">
+            <ul className="my-4 grid max-w-xs gap-2 feed:my-3 feed:max-w-none feed:grid-cols-3">
               {['Carousel', 'Story', 'Animated video'].map((name, index) => (
                 <motion.li
                   key={name}
                   initial={{ x: -120, opacity: 0 }}
                   animate={{ x: 0, opacity: 1 }}
                   transition={{ type: 'spring', stiffness: 200, damping: 20, delay: index * 0.12 }}
-                  className="rounded-xl bg-moon px-4 py-2.5 font-bold text-plum">
+                  className="rounded-xl bg-moon px-4 py-2.5 font-bold text-plum feed:grid feed:place-items-center feed:px-2 feed:text-center feed:text-[0.9375rem] feed:leading-tight">
                   {name}
                 </motion.li>
               ))}
@@ -163,7 +167,7 @@ function Voice({ said }: { said: Said[] }) {
             <p>Made from what you said. Nothing added.</p>
           </>
         ) : listening ? (
-          <p className="mt-2 max-w-[36ch] text-lg leading-relaxed" aria-hidden="true">
+          <p className="mt-2 max-w-[36ch] text-lg leading-relaxed feed:text-base" aria-hidden="true">
             {said.slice(0, Math.ceil((seconds / 45) * said.length)).map(({ text, out }, index) =>
               out === 'pause' ? null : (
                 <span key={index} className={out ? 'text-blush' : ''}>
@@ -173,7 +177,7 @@ function Voice({ said }: { said: Said[] }) {
             )}
           </p>
         ) : (
-          <p className="mt-2 max-w-[34ch] text-lg leading-normal">Press the microphone. Your real one stays off.</p>
+          <p className="mt-2 max-w-[34ch] text-lg leading-normal feed:mt-1 feed:text-base">Press the microphone. Your real one stays off.</p>
         )}
       </div>
     </>
@@ -219,10 +223,10 @@ function Drawn() {
         ) : moving ? (
           <div className="grid size-full content-center gap-[6cqw] bg-plum p-[6cqw] text-center text-white">
             <img key={style} src={styleOf(style)} alt="" className="film-in w-full rounded-[6cqw]" />
-            <p className="font-display text-[8cqw] leading-tight font-extrabold">Your story in {style === 2 ? '3D' : styles[style].toLowerCase()}</p>
+            <p className="font-display text-[8cqw] leading-tight font-extrabold feed:hidden">Your story in {style === 2 ? '3D' : styles[style].toLowerCase()}</p>
           </div>
         ) : (
-          <div className="grid size-full grid-cols-2 grid-rows-3 gap-[3cqw] bg-plum p-[4cqw]">
+          <div className="grid size-full grid-cols-2 grid-rows-3 gap-[3cqw] bg-plum p-[4cqw] feed:pt-[52cqw] feed:pb-[36cqw]">
             {frames.map((one) => (
               <div key={one} className="relative grid min-h-0 place-items-center overflow-hidden rounded-[4cqw] bg-dusk text-[10cqw] font-extrabold text-mist/70">
                 {one}
@@ -230,20 +234,20 @@ function Drawn() {
                   src={`/art/frame-${one}.svg`}
                   alt=""
                   loading="lazy"
-                  className={`absolute inset-0 size-full object-cover object-bottom transition-[clip-path,scale] duration-500 ease-out ${one <= drawn ? '[clip-path:circle(100%_at_20%_10%)]' : 'scale-125 [clip-path:circle(0%_at_20%_10%)]'}`}
+                  className={`absolute inset-0 size-full object-cover object-bottom transition-[clip-path,scale] duration-500 ease-out ${one <= drawn ? '[clip-path:circle(150%_at_20%_10%)]' : 'scale-125 [clip-path:circle(0%_at_20%_10%)]'}`}
                 />
               </div>
             ))}
           </div>
         )}
       </InPhone>
-      <div className="sm:min-h-72" aria-live="polite">
+      <div className={card} aria-live="polite">
         <Title>{moving ? 'There is your video' : drawn === 6 ? 'Six drawings. Do you like them?' : '“Why do onions make you cry?”'}</Title>
-        <p className="mt-2 max-w-[34ch] text-lg leading-normal">
+        <p className="mt-2 max-w-[34ch] text-lg leading-normal feed:mt-1 feed:text-base">
           {moving ? 'Now try another style.' : drawn === 6 ? 'The video is made only after you say yes.' : 'That sentence is all it needs.'}
         </p>
         {moving ? (
-          <div role="group" aria-label="Style" className="mt-4 grid max-w-sm grid-cols-3 gap-2.5">
+          <div role="group" aria-label="Style" className="mt-4 grid max-w-sm grid-cols-3 gap-2.5 feed:mt-3 feed:max-w-none feed:grid-cols-6 feed:gap-2">
             {styles.map((name, index) => (
               <button
                 key={name}
@@ -253,7 +257,7 @@ function Drawn() {
                   setStyle(index);
                   setFrame(0);
                 }}
-                className="group cursor-pointer text-sm font-semibold">
+                className="group cursor-pointer text-sm font-semibold feed:text-[0.75rem]">
                 <img src={styleOf(index)} alt="" className="mb-1 w-full rounded-xl transition-transform group-hover:scale-105 group-aria-pressed:outline-3 group-aria-pressed:outline-offset-2 group-aria-pressed:outline-blush" />
                 {name}
               </button>
@@ -262,7 +266,7 @@ function Drawn() {
         ) : drawn === 6 ? (
           <button
             type="button"
-            className="button mt-5"
+            className="button mt-5 feed:mt-3 feed:w-full"
             onClick={() => {
               setFrame(0);
               finish(2);
@@ -270,7 +274,7 @@ function Drawn() {
             Yes, make it move
           </button>
         ) : (
-          <button type="button" className="button mt-5 disabled:opacity-60" disabled={drawn >= 0} onClick={() => setDrawn(0)}>
+          <button type="button" className="button mt-5 feed:mt-3 feed:w-full disabled:opacity-60" disabled={drawn >= 0} onClick={() => setDrawn(0)}>
             {drawn >= 0 ? 'Drawing' : 'Draw it'}
           </button>
         )}

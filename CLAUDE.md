@@ -26,10 +26,11 @@ The public site at clipnap.com. Next.js static export, Tailwind, Motion, Lenis. 
 
 ## The steps (`src/story/`, from a colleague's proposal of 2026-12-28)
 - One idea, picked in the first step, travels through all seven. `story.tsx` holds what the visitor chose, `texts.ts` every text and example, one file per step.
-- `journey.tsx`: on wide screens all steps share one stage. Scrolling moves one phone and one moon between places marked `data-dock` and `data-moon`, and each new colour grows out of the phone. Steps without a `data-moon` leave the moon small in the corner. In the calendar the phone becomes the planned video. On small screens, and with "reduce motion", the steps are stacked and each has its own phone.
-- On the stage one scroll is exactly one step, however long or hard it is (`snap.ts` tells a new scroll from a trackpad's tail). Stacked steps are taller than a phone's screen, so they scroll freely.
+- `journey.tsx`: on wide screens all steps share one stage. Scrolling moves one phone and one moon between places marked `data-dock` and `data-moon`, and each new colour grows out of the phone. Steps without a `data-moon` leave the moon small in the corner. In the calendar the phone becomes the planned video. On tablets, phones held sideways or very short, and with "reduce motion" on a computer, the steps are stacked and each has its own phone.
+- On the stage one scroll is exactly one step, however long or hard it is (`snap.ts` tells a new scroll from a trackpad's tail). Stacked steps scroll freely.
 - Keep it calm, the owner asked for that on 2026-12-29: a step has a title, one short text, one hint and one thing to try. Details belong in the "All features" list.
-- What the phone shows is written inside its step with `<InPhone>`, which puts it on the travelling phone or in the step itself. Style the stage with the `wide:` variant.
+- Phones held upright have their own version (`feed:`, the owner chose "swipe up, like Reels" on 2026-12-29): every step fills the screen, one swipe is one step (CSS scroll snap, no script), the visitor's phone is the phone, so nothing draws one. Title on top, picture behind everything, the things to tap in a sheet at the bottom (`sheet`), modes as tabs under it (`<Chips bar>`). The body scrolls there, not the page. A step must fit 360x640: check that size, 390x700 and 412x785 after a change. The query is in `globals.css` and `smooth.tsx`.
+- What the phone shows is written inside its step with `<InPhone>`, which puts it on the travelling phone or in the step itself. Style the stage with the `wide:` variant. The owner likes the computer version as it is: a change for phones must not touch it.
 - Everything is an example and nothing leaves the page: the camera and microphone buttons never use the real ones. The note "The screens, trends and numbers are examples" stays.
 - Drawings from the app draft are files in `public/art/`.
 

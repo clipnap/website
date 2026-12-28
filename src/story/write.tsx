@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useInView } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { speech } from './speech';
-import { Chips, InPhone, Step, useStill, useStory } from './story';
+import { Chips, InPhone, sheet, Step, useStill, useStory } from './story';
 import { Caption } from './talk';
 
 const networks = ['Instagram', 'LinkedIn', 'Threads', 'YouTube Shorts', 'TikTok'];
@@ -25,7 +26,9 @@ export function Write() {
   const notes = ['', 'Longer, ends with a question, no hashtags', 'Short, made to start a conversation', 'Title with the words people search for', 'Everything is ready. The last tap is yours'];
   const text = texts[network];
   const risky = network === 0 && !fixed;
-  const seen = !wide || step === 4;
+  const paper = useRef<HTMLDivElement>(null);
+  const near = useInView(paper, { once: true, amount: 0.5 });
+  const seen = wide ? step === 4 : near;
   const typing = !still && typed < text.length;
 
   // Writes itself in front of the visitor, so it waits until they are here.
@@ -37,13 +40,14 @@ export function Write() {
 
   return (
     <Step step={4}>
-      <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] wide:gap-[2.4vw]">
+      <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:contents wide:gap-[2.4vw]">
         <InPhone step={4} className="mx-auto h-[24rem] wide:h-[min(58svh,38vw)]">
           <Speaker talking={0.3} />
           <Caption said={speech(idea.hook).filter(({ out }) => !out)} at={2} />
         </InPhone>
-        <div className="relative rounded-3xl bg-white p-5 shadow-[0_30px_50px_-30px_#4a2447] sm:p-7">
+        <div ref={paper} className={`relative rounded-3xl bg-white p-5 shadow-[0_30px_50px_-30px_#4a2447] sm:p-7 ${sheet} feed:mt-auto feed:flex feed:flex-col feed:pb-0!`}>
           <Chips
+            bar
             label="Network"
             names={networks}
             at={network}
@@ -52,7 +56,7 @@ export function Write() {
               setTyped(0);
             }}
           />
-          <div className="mt-5 min-h-32 text-xl leading-relaxed">
+          <div className="mt-5 min-h-32 text-xl leading-relaxed feed:mt-0 feed:text-lg">
             <p className="sr-only">
               {text} {risky && about.claim}
             </p>
@@ -70,7 +74,7 @@ export function Write() {
               )}
             </p>
           </div>
-          <div role="status" className="mt-5 flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl bg-petal p-4 leading-snug">
+          <div role="status" className="mt-5 flex min-h-20 feed:mt-2 feed:p-3 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl bg-petal p-4 leading-snug">
             {network ? (
               <p>{notes[network]}.</p>
             ) : fixed ? (

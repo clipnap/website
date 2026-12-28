@@ -3,13 +3,16 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { useEffect } from 'react';
 
+/** Phones, where every step fills the screen. The same query as `feed` in globals.css. */
+export const feed = '(max-width: 639px) and (min-height: 620px) and (orientation: portrait)';
+
 /** The soft scrolling of this page, for whoever has to scroll it. Empty with "reduce motion". */
 export const scroller: { lenis?: Lenis } = {};
 
 /** Soft scrolling, and everything marked `data-look` learns where the pointer is (-1 to 1, as --x and --y). */
 export function Smooth() {
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia(feed).matches) return;
     const lenis = (scroller.lenis = new Lenis({ autoRaf: true, anchors: true }));
     let frame = 0;
     const look = ({ clientX, clientY }: PointerEvent) => {

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { hour, speech } from './speech';
-import { Chips, InPhone, Step, useStill, useStory } from './story';
+import { Chips, InPhone, sheet, Step, useStill, useStory } from './story';
 import { Caption } from './talk';
 import { days } from './week';
 
@@ -52,7 +52,7 @@ export function Post() {
   const arrive = { initial: still ? (false as const) : { scale: 0.6, y: 24, opacity: 0 }, animate: { scale: 1, y: 0, opacity: 1 }, transition: { type: 'spring', stiffness: 300, damping: 20 } as const };
   return (
     <Step step={6}>
-      <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] wide:gap-[3.4vw]">
+      <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:contents wide:gap-[3.4vw]">
         <InPhone
           step={6}
           className="mx-auto h-[26rem] wide:h-[min(64svh,42vw)]"
@@ -76,10 +76,13 @@ export function Post() {
             )
           }>
           <Speaker talking={posted ? 0.8 : 0.3} speaking={posted && count < likes} />
-          <Caption said={speech(idea.hook).filter(({ out }) => !out)} at={2} />
+          <div className={talk ? 'feed:hidden' : ''}>
+            <Caption said={speech(idea.hook).filter(({ out }) => !out)} at={2} />
+          </div>
         </InPhone>
-        <div className="relative">
+        <div className="relative feed:contents">
           <Chips
+            bar
             label="How much runs by itself"
             names={levels.map(({ name }) => name)}
             at={level}
@@ -88,7 +91,8 @@ export function Post() {
               back();
             }}
           />
-          <div className="mt-6 min-h-36" aria-live="polite">
+          <div className={`feed:order-2 feed:rounded-t-3xl feed:bg-white ${sheet}`}>
+          <div className="mt-6 min-h-36 feed:mt-0 feed:min-h-30" aria-live="polite">
             {posted ? (
               <>
                 <p className="display text-[clamp(1.9rem,3vw,3rem)]">It’s out</p>
@@ -113,10 +117,11 @@ export function Post() {
               setPosted(true);
               finish(6);
             }}
-            className="min-h-12 cursor-pointer rounded-[13px] bg-plum px-5 font-bold text-white transition-transform hover:scale-104 hover:bg-violet active:scale-95">
+            className="min-h-12 cursor-pointer rounded-[13px] bg-plum px-5 font-bold feed:w-full text-white transition-transform hover:scale-104 hover:bg-violet active:scale-95">
             {posted ? 'Again' : button}
           </button>
-          <div className="mt-7 wide:min-h-36" aria-live="polite">
+          </div>
+          <div className="mt-7 feed:order-1 feed:mt-auto feed:mb-3 wide:min-h-36" aria-live="polite">
             {talk > 0 && (
               <div className="grid gap-2">
                 <motion.p {...arrive} className={`${bubble} rounded-bl-sm bg-white font-bold`}>

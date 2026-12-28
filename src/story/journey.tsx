@@ -3,7 +3,7 @@ import { useInView, useMotionValue } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Moon } from '@/components/moon';
-import { scroller } from '@/components/smooth';
+import { feed, scroller } from '@/components/smooth';
 import { Demo } from '@/demo/demo';
 import { Edit } from './edit';
 import { Film } from './film';
@@ -58,6 +58,26 @@ export function Journey() {
   const [done, setDone] = useState<ReadonlySet<number>>(new Set());
   const [step, setStep] = useState(0);
   const [phone, setPhone] = useState<HTMLElement | null>(null);
+
+  const swiping = useMedia(feed);
+  // The bar of a phone's browser takes the colour of the step.
+  useEffect(() => {
+    if (!swiping) return;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')!;
+    const usual = meta.content;
+    const seen = new IntersectionObserver(
+      (entries) => {
+        const here = entries.find(({ isIntersecting }) => isIntersecting);
+        if (here) meta.content = getComputedStyle(here.target).getPropertyValue('--is') || usual;
+      },
+      { threshold: 0.6 },
+    );
+    document.querySelectorAll('[data-panel]').forEach((panel) => seen.observe(panel));
+    return () => {
+      seen.disconnect();
+      meta.content = usual;
+    };
+  }, [swiping, chosen, slot]);
 
   const opening = useRef<HTMLDivElement>(null);
   const near = useInView(opening);
@@ -337,13 +357,15 @@ export function Journey() {
             </div>
           )}
 
-          <div ref={opening} data-panel="0" data-away={away} inert={wide && step !== 0} className="relative isolate overflow-hidden bg-plum pt-20 wide:absolute wide:inset-0 wide:pt-[max(4rem,8svh)] wide:bg-transparent">
+          <div ref={opening} data-panel="0" data-away={away} inert={wide && step !== 0} className="relative isolate overflow-hidden bg-plum pt-20 feed:pt-0 wide:absolute wide:inset-0 wide:pt-[max(4rem,8svh)] wide:bg-transparent">
             {!wide && (
-              <div aria-hidden="true" className="absolute inset-x-0 top-96 bottom-0 -z-10 lg:top-0 lg:left-[54%]">
+              <div aria-hidden="true" className="absolute inset-x-0 top-96 bottom-0 -z-10 lg:top-0 lg:left-[54%] feed:hidden">
                 {field.slice(0, 44)}
               </div>
             )}
-            <Demo away={away} />
+            <div className="page contents">
+              <Demo away={away} />
+            </div>
           </div>
           {!wide && <div id="how" />}
           <Ideas />

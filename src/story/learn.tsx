@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { clock, speech } from './speech';
-import { InPhone, MoonDock, Step, useStill, useStory } from './story';
+import { InPhone, MoonDock, sheet, Step, useStill, useStory } from './story';
 import { Caption } from './talk';
 import { lessons } from './texts';
 
@@ -53,16 +53,19 @@ export function Learn() {
 
   return (
     <Step step={7}>
-      <div ref={box} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 gap-y-7 wide:gap-x-[3vw] wide:gap-y-[3.4svh]">
-        <InPhone step={7} className="h-[13rem] justify-self-center sm:h-[16rem] wide:h-[42svh]">
+      <div ref={box} className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 gap-y-7 feed:mt-auto feed:gap-x-4 feed:gap-y-4 feed:rounded-t-3xl feed:bg-white feed:pb-5! ${sheet} wide:gap-x-[3vw] wide:gap-y-[3.4svh]`}>
+        <InPhone step={7} className="h-[13rem] justify-self-center feed:[--sit:6rem] feed:[@media(max-height:680px)]:[--sit:3rem] sm:h-[16rem] wide:h-[42svh]">
           <Speaker speaking={x > 0 && x < 400} />
-          <Caption said={words} at={Math.min(words.length - 1, Math.floor((x / 400) * words.length))} />
+          {/* A short phone has no room for the words between the face and the curve. */}
+          <div className="feed:[@media(max-height:680px)]:hidden">
+            <Caption said={words} at={Math.min(words.length - 1, Math.floor((x / 400) * words.length))} />
+          </div>
         </InPhone>
-        <div className="min-w-0">
+        <div className="min-w-0 feed:col-span-2">
           <p className="display text-[clamp(1.3rem,2vw,2rem)] tabular-nums">
             {watching}% still watching at {time}
           </p>
-          <div className="relative mt-3 h-36 rounded-lg wide:h-[30svh] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-blush">
+          <div className="relative mt-3 h-36 rounded-lg feed:h-28 wide:h-[30svh] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-blush">
             <svg viewBox="0 0 400 230" preserveAspectRatio="none" className="size-full overflow-visible" aria-hidden="true">
               <clipPath id="watched">
                 <rect width={x} height="230" />
@@ -93,7 +96,7 @@ export function Learn() {
             />
           </div>
         </div>
-        <div role="img" aria-label="Profile score 70 out of 100" className="relative grid w-32 place-items-center sm:w-44 justify-self-center wide:w-[24svh]">
+        <div role="img" aria-label="Profile score 70 out of 100" className="relative grid w-32 place-items-center feed:w-28 sm:w-44 justify-self-center wide:w-[24svh]">
           <MoonDock step={7} className="absolute inset-[14%]" />
           <svg viewBox="0 0 100 100" className="relative w-full" aria-hidden="true">
             <circle cx="50" cy="50" r="45" fill="none" stroke="#e4dbe7" strokeWidth="9" />

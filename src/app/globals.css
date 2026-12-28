@@ -2,6 +2,12 @@
 
 /* The home page while its steps share one stage (see src/story/journey.tsx). */
 @custom-variant wide (&:where(.wide *));
+/* Phones: every step fills the screen and a swipe goes to the next one. The same query as in smooth.tsx. */
+@custom-variant feed {
+  @media (max-width: 639px) and (min-height: 620px) and (orientation: portrait) {
+    @slot;
+  }
+}
 
 @theme {
   --color-plum: #1b1320;
@@ -380,6 +386,85 @@ main:not(:has(.wide)) .rise::before {
 @keyframes roll {
   from {
     transform: translateX(60%) rotate(200deg);
+  }
+}
+
+/*
+ * Phones. The body scrolls instead of the page, so the browser's address bar stays put and a step always fits.
+ * The visitor's own phone is the phone: what it shows (`.screen`) fills the step, the things to tap sit at the bottom.
+ */
+@media (max-width: 639px) and (min-height: 620px) and (orientation: portrait) {
+  html:has([data-panel]) {
+    height: 100%;
+    overflow: hidden;
+  }
+  html:has([data-panel]) body {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden auto;
+    scroll-snap-type: y mandatory;
+  }
+  main [data-panel] {
+    display: block;
+    height: 100dvh;
+    padding: 0;
+    /* Not `hidden`, which would make the step a scroll area of its own. */
+    overflow: clip;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    view-timeline: --panel;
+  }
+  /* One tall area, inside which scrolling is free. */
+  .rest {
+    position: relative;
+    background: #fff;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  html:has([data-panel]) footer {
+    position: relative;
+    scroll-snap-align: end;
+  }
+  main .rise.rise {
+    background: var(--is);
+  }
+  main .rise.rise::before {
+    content: none;
+  }
+  .page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-inline: 20px;
+    isolation: isolate;
+  }
+  .screen {
+    position: absolute;
+    inset: auto 0 var(--sit, 3.5rem);
+    z-index: -10;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    animation: none;
+  }
+  .phone {
+    transform: none;
+  }
+}
+@media (max-width: 639px) and (min-height: 620px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+  html:has([data-panel]) body {
+    scroll-behavior: smooth;
+  }
+  /* The next step slides over this one. */
+  .page {
+    animation: leave linear both;
+    animation-timeline: --panel;
+    animation-range: exit;
+  }
+}
+@keyframes leave {
+  to {
+    transform: translateY(45%) scale(0.92);
   }
 }
 

@@ -32,7 +32,7 @@ function captionOf(left: Piece[], words: Map<number, string>, current: number) {
 }
 
 const place = 'col-start-1 row-start-1 self-center';
-const about = 'mt-7 max-w-[46ch] wide:mt-[3svh] text-lg leading-normal text-mist';
+const about = 'mt-7 max-w-[46ch] wide:mt-[3svh] text-lg leading-normal text-mist feed:mt-2 feed:text-base feed:text-moon';
 
 export function Demo({ away }: { away: boolean }) {
   const [tools, setTools] = useState(off);
@@ -129,8 +129,10 @@ export function Demo({ away }: { away: boolean }) {
 
   return (
     <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
-      <div className="gutter grid gap-x-10 gap-y-10 text-moon lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <div className="grid">
+      <i aria-hidden="true" className="absolute inset-x-0 top-0 -z-5 hidden h-28 bg-linear-to-b from-plum/75 to-transparent feed:block" />
+      <i aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-5 hidden h-[70%] bg-linear-to-t from-plum from-70% to-transparent feed:block" />
+      <div className="gutter grid gap-x-10 gap-y-10 text-moon lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] feed:contents">
+        <div className="grid feed:mt-auto">
           <h1 className="sr-only">You film. Clipnap cuts it, captions it and posts it.</h1>
           <div aria-hidden="true" className={`${place} invisible`}>
             {/* The longest version, invisible, keeps the page from jumping when words disappear. */}
@@ -148,9 +150,9 @@ export function Demo({ away }: { away: boolean }) {
           </div>
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-[34rem] place-items-center">
-          <MoonDock own step={0} className="relative col-start-1 row-start-1 w-[min(112%,92vw,50svh)] place-self-center lg:w-[min(112%,66svh,100svh-17.5rem)] wide:-my-[8svh]" />
-          <InPhone step={0} className="relative col-start-1 row-start-1 h-[clamp(17rem,44svh,34rem)] lg:h-[clamp(17rem,100svh-20.5rem,34rem)]">
+        <div className="relative mx-auto grid w-full max-w-[34rem] place-items-center feed:contents">
+          <MoonDock own step={0} className="relative col-start-1 row-start-1 w-[min(112%,92vw,50svh)] place-self-center lg:w-[min(112%,66svh,100svh-17.5rem)] wide:-my-[8svh] feed:hidden" />
+          <InPhone step={0} className="relative col-start-1 row-start-1 h-[clamp(17rem,44svh,34rem)] feed:[--sit:auto] feed:top-[-27vw]! lg:h-[clamp(17rem,100svh-20.5rem,34rem)]">
             <div onClick={byUser(() => setPlaying(!playing))} className="size-full cursor-pointer">
               <div className="size-full" style={{ transform: `scale(${scale})`, transformOrigin: '51% 42%' }}>
                 <Speaker talking={mouth} asleep={piece?.kind === 'pause'} />
@@ -158,7 +160,7 @@ export function Demo({ away }: { away: boolean }) {
               {caption.length > 0 && (
                 <p
                   aria-hidden="true"
-                  className="absolute inset-x-[4%] top-[63%] text-center font-display text-[9cqw] leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320]">
+                  className="absolute inset-x-[4%] top-[63%] feed:top-[51%] text-center font-display text-[9cqw] leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320]">
                   {caption.map((id) => (
                     <span key={id} className={id === current ? 'text-sun' : ''}>
                       {words.get(id)}{' '}
@@ -171,28 +173,28 @@ export function Demo({ away }: { away: boolean }) {
         </div>
       </div>
 
-      <div className="gutter mt-10 pb-10 text-moon wide:mt-[4svh] wide:pb-[3svh]">
-        <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className="gutter mt-10 pb-10 text-moon feed:mt-4 feed:px-0 feed:pb-0 wide:mt-[4svh] wide:pb-[3svh]">
+        <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3 feed:flex-nowrap feed:gap-x-3">
           <button
             type="button"
             onClick={byUser(() => setPlaying(!playing))}
             aria-label={playing ? 'Pause the clip' : 'Play the clip'}
-            className="grid size-12 cursor-pointer place-items-center rounded-full bg-moon text-plum hover:bg-white">
+            className="grid size-12 flex-none cursor-pointer place-items-center rounded-full bg-moon text-plum hover:bg-white">
             <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden="true">
               {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 4.5v15l12-7.5z" />}
             </svg>
           </button>
-          <button type="button" className="button" onClick={byUser(() => (edited ? apply(off) : edit()))}>
+          <button type="button" className="button feed:flex-none feed:px-4!" onClick={byUser(() => (edited ? apply(off) : edit()))}>
             {edited ? 'Show the raw clip' : 'Edit it for me'}
           </button>
-          <p className="text-lg font-bold tabular-nums" aria-live={cutting ? 'off' : 'polite'}>
+          <p className="text-lg font-bold tabular-nums feed:text-[0.9375rem] feed:leading-tight" aria-live={cutting ? 'off' : 'polite'}>
             {total === rawLength
               ? `${seconds(rawLength)} seconds, uncut`
               : `${seconds(rawLength)} seconds cut to ${seconds(total)}`}
           </p>
         </div>
 
-        <div className="relative h-20 rounded-xl wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
+        <div className="relative h-20 rounded-xl feed:h-14 wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
           <div aria-hidden="true" className="flex h-full">
             {tokens.map(({ kind, ms }, id) => (
               <Segment key={id} id={id} kind={kind} marked={id === mark} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
@@ -216,9 +218,15 @@ export function Demo({ away }: { away: boolean }) {
               setPlaying(false);
               show(Math.min(Number(event.target.value), Math.max(0, total - 1)));
             }}
-            className="absolute inset-0 size-full cursor-ew-resize opacity-0"
+            className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
           />
         </div>
+        <p className="hidden items-center justify-center gap-1.5 py-3 font-semibold text-mist feed:flex">
+          <svg viewBox="0 0 24 24" className="nudge size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 14l6-6 6 6" />
+          </svg>
+          Swipe up
+        </p>
       </div>
     </MotionConfig>
   );
@@ -267,7 +275,7 @@ function Line({
     );
   });
   return (
-    <div className="display relative flex flex-wrap gap-x-[0.24em] text-[clamp(2.15rem,min(4.75vw,8.6svh),5.2rem)]">
+    <div className="display relative flex flex-wrap gap-x-[0.24em] text-[clamp(2.15rem,min(4.75vw,8.6svh),5.2rem)] feed:text-[min(8.2vw,2.15rem)]">
       {hidden ? items : <AnimatePresence initial={false} mode="popLayout">{items}</AnimatePresence>}
     </div>
   );
