@@ -3,8 +3,9 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { length, pieces, seconds, tokens, written, type Piece } from '@/demo/edit';
-import { Moon } from '@/components/moon';
 import { Speaker } from '@/components/speaker';
+import { InPhone, MoonDock } from '@/story/story';
+import { hero } from '@/story/texts';
 
 const raw = pieces(tokens, { pauses: false, fillers: false });
 const rawText = written(tokens, raw);
@@ -38,11 +39,9 @@ function captionOf(left: Piece[], words: Map<number, string>, current: number) {
 }
 
 const place = 'col-start-1 row-start-1 self-center';
-const about = 'mt-7 max-w-[46ch] text-lg leading-normal text-mist';
-const intro =
-  'Clipnap is the app for people who make their own videos. It does the editing, the captions and the posting. Coming soon for iPhone and Android.';
+const about = 'mt-7 max-w-[46ch] wide:mt-[3svh] text-lg leading-normal text-mist';
 
-export function Demo() {
+export function Demo({ away }: { away: boolean }) {
   const [tools, setTools] = useState(off);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(raw[0].id);
@@ -74,7 +73,7 @@ export function Demo() {
   useEffect(() => {
     if (cutting) time.current = left.find(({ id }) => id === mark)!.from;
     show(Math.min(time.current, total));
-    if (!playing || total === 0) return;
+    if (!playing || total === 0 || away) return;
     let frame = 0;
     let before = performance.now();
     const step = (now: number) => {
@@ -85,7 +84,7 @@ export function Demo() {
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [playing, left]);
+  }, [playing, left, away]);
 
   const apply = (next: Tools) => {
     time.current = 0;
@@ -143,7 +142,7 @@ export function Demo() {
           <div aria-hidden="true" className={`${place} invisible`}>
             {/* The longest version, invisible, keeps the page from jumping when words disappear. */}
             <Line hidden left={raw} words={rawText} />
-            <p className={about}>{intro}</p>
+            <p className={about}>{hero}</p>
           </div>
           <div className={place}>
             <div aria-hidden="true">
@@ -151,35 +150,35 @@ export function Demo() {
               {cutting ? <Line left={raw} words={rawText} mark={mark} /> : <Line left={left} words={words} current={current} />}
             </div>
             <motion.p layout="position" className={about}>
-              {intro}
+              {hero}
             </motion.p>
           </div>
         </div>
 
-        <div data-look className="relative mx-auto grid w-full max-w-[34rem] place-items-center">
-          <Moon className="absolute top-1/2 left-1/2 aspect-square w-[min(112%,92vw,50svh)] lg:w-[min(112%,66svh)] -translate-x-1/2 -translate-y-1/2" />
-          <div
-            onClick={byUser(() => setPlaying(!playing))}
-            className="phone relative aspect-[9/16] cursor-pointer h-[clamp(17rem,44svh,34rem)] lg:h-[clamp(20rem,58vh,34rem)] overflow-hidden rounded-[2rem] border-[7px] border-[#0c0810] [container-type:inline-size] bg-violet shadow-[0_30px_60px_-20px_#000]">
-            <div className="size-full" style={{ transform: `scale(${scale})`, transformOrigin: '51% 42%' }}>
-              <Speaker talking={mouth} asleep={piece?.kind === 'pause'} />
+        <div className="relative mx-auto grid w-full max-w-[34rem] place-items-center">
+          <MoonDock own step={0} className="relative col-start-1 row-start-1 w-[min(112%,92vw,50svh)] place-self-center lg:w-[min(112%,66svh,100svh-17.5rem)] wide:-my-[8svh]" />
+          <InPhone step={0} className="relative col-start-1 row-start-1 h-[clamp(17rem,44svh,34rem)] lg:h-[clamp(17rem,100svh-20.5rem,34rem)]">
+            <div onClick={byUser(() => setPlaying(!playing))} className="size-full cursor-pointer">
+              <div className="size-full" style={{ transform: `scale(${scale})`, transformOrigin: '51% 42%' }}>
+                <Speaker talking={mouth} asleep={piece?.kind === 'pause'} />
+              </div>
+              {caption.length > 0 && (
+                <p
+                  aria-hidden="true"
+                  className="absolute inset-x-[4%] top-[63%] text-center font-display text-[9cqw] leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320]">
+                  {caption.map((id) => (
+                    <span key={id} className={id === current ? 'text-sun' : ''}>
+                      {words.get(id)}{' '}
+                    </span>
+                  ))}
+                </p>
+              )}
             </div>
-            {caption.length > 0 && (
-              <p
-                aria-hidden="true"
-                className="absolute inset-x-3 top-[63%] text-center [word-spacing:0.12em] font-display text-[9cqw] leading-[1.12] font-black text-white [paint-order:stroke] [-webkit-text-stroke:6px_#1b1320]">
-                {caption.map((id) => (
-                  <span key={id} className={id === current ? 'text-sun' : ''}>
-                    {words.get(id)}{' '}
-                  </span>
-                ))}
-              </p>
-            )}
-          </div>
+          </InPhone>
         </div>
       </div>
 
-      <div className="gutter mt-10 pb-10 text-moon">
+      <div className="gutter mt-10 pb-10 text-moon wide:mt-[4svh] wide:pb-[3svh]">
         <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3">
           <button
             type="button"
@@ -217,7 +216,7 @@ export function Demo() {
           </div>
         </div>
 
-        <div className="relative h-20 rounded-xl bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
+        <div className="relative h-20 rounded-xl wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
           <div aria-hidden="true" className="flex h-full">
             {tokens.map(({ kind, ms }, id) => (
               <Segment key={id} id={id} kind={kind} marked={id === mark} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
@@ -292,7 +291,7 @@ function Line({
     );
   });
   return (
-    <div className="display relative flex flex-wrap gap-x-[0.24em] text-[clamp(2.15rem,min(4.75vw,9vh),5.2rem)]">
+    <div className="display relative flex flex-wrap gap-x-[0.24em] text-[clamp(2.15rem,min(4.75vw,8.6svh),5.2rem)]">
       {hidden ? items : <AnimatePresence initial={false} mode="popLayout">{items}</AnimatePresence>}
     </div>
   );

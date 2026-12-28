@@ -11,8 +11,8 @@ export const Header = ({ night = false }: { night?: boolean }) => (
       <a href="/#how" className="flex min-h-11 items-center underline-offset-4 hover:underline">
         How it works
       </a>
-      <a href="/contact" className="flex min-h-11 items-center underline-offset-4 hover:underline">
-        Contact
+      <a href="/#all" className="flex min-h-11 items-center underline-offset-4 hover:underline">
+        All features
       </a>
     </nav>
   </header>
@@ -41,7 +41,8 @@ export const Footer = () => (
     </div>
     <p className="mt-8 max-w-[75ch] text-[0.9375rem]">
       © 2026 {company.name}, {company.street}, {company.city}, {company.country}. Clipnap is not made, sponsored or
-      endorsed by Meta. Instagram is a trademark of Meta Platforms, Inc.
+      endorsed by Meta, Google, TikTok or LinkedIn. Instagram and Threads are trademarks of Meta Platforms, Inc. The other
+      names belong to their owners.
     </p>
   </footer>
 );

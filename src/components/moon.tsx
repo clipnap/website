@@ -1,4 +1,5 @@
 'use client';
+import type { MotionValue } from 'motion/react';
 import { useEffect, useRef } from 'react';
 
 const vertex = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
@@ -21,8 +22,11 @@ vec3 night=vec3(.145,.105,.17)+.03*h,rose=vec3(.85,.24,.44),day=mix(vec3(.93,.66
 vec3 c=mix(night,mix(rose,day,smoothstep(.0,.3,lit)),smoothstep(0.,.16,lit));
 gl_FragColor=vec4(c,1.)*smoothstep(1.,1.-px,r);}`;
 
-/** The light follows the pointer, dragging turns the moon, and it fills up as the visitor scrolls. Without WebGL the flat crescent stays. */
-export function Moon({ className }: { className?: string }) {
+/**
+ * The light follows the pointer and dragging turns the moon. It fills up as the visitor scrolls, or as `phase` (0 to 1) and
+ * `turn` say. Without WebGL the flat crescent stays.
+ */
+export function Moon({ className, phase, turn }: { className?: string; phase?: MotionValue<number>; turn?: MotionValue<number> }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -103,15 +107,27 @@ export function Moon({ className }: { className?: string }) {
     });
     resize.observe(canvas);
     canvas.style.opacity = '1';
+    const told = [
+      phase?.on('change', (value) => {
+        goal.full = value;
+        wake();
+      }),
+      turn?.on('change', (value) => {
+        goal.turn = value;
+        wake();
+      }),
+    ];
+    if (phase) goal.full = now.full = phase.get();
     if (!still) {
       addEventListener('pointermove', point, { passive: true });
-      addEventListener('scroll', scroll, { passive: true });
+      if (!phase) addEventListener('scroll', scroll, { passive: true });
       canvas.addEventListener('pointerdown', grab);
       canvas.addEventListener('pointermove', drag);
     }
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();
+      told.forEach((stop) => stop?.());
       removeEventListener('pointermove', point);
       removeEventListener('scroll', scroll);
     };

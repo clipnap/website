@@ -3,8 +3,8 @@ import { company } from '@/company';
 import { Copy } from '@/components/copy';
 import { Footer, Header } from '@/components/frame';
 import { Mark } from '@/components/logo';
-import { Scrub } from '@/components/scrub';
-import { Demo } from '@/demo/demo';
+import { Journey } from '@/story/journey';
+import { features } from '@/story/texts';
 
 const rules = [
   ['Your footage stays as you filmed it', 'An edit is a list of changes next to your video. Your original file is never altered.'],
@@ -14,36 +14,12 @@ const rules = [
   ['No Clipnap logo on your videos', 'They are your videos. We put no mark on them.'],
 ];
 
-const goals = [
-  ['Edit my videos', 'Add your clips and get three versions of the video, each with the reason behind it. Pick one, change it, or start from your own description.'],
-  ['Post for me', 'The caption, the hashtags, the cover and the time are ready when the video is. Approve with one tap, or let it run by itself.'],
-  ['Come up with ideas', 'Every week brings new ideas for your topic, each with a first line, a list of shots and why it could work.'],
-  ['Show me what works', 'One short summary a week: what went well, what did not, and one thing to do next.'],
-  ['Run my clients’ accounts', 'Each brand has its own profile, tone, calendar and results, so nothing gets mixed up.'],
-];
-
-// Fixed places, so the server and the browser draw the same sky.
-const stars = Array.from({ length: 44 }, (_, i) => ({
-  left: `${(i * 61.8) % 100}%`,
-  top: `${(i * 37.3) % 82}%`,
-  size: 1.5 + (i % 3),
-  delay: `${-(i * 0.7) % 5}s`,
-}));
-
 export default function Home() {
   return (
     <>
       <Header night />
       <main id="content">
-        <div className="relative isolate overflow-hidden bg-plum pt-20">
-          <div aria-hidden="true" className="absolute inset-x-0 top-96 bottom-0 -z-10 lg:top-0 lg:left-[54%]">
-            {stars.map(({ left, top, size, delay }) => (
-              <i key={left} className="star absolute rounded-full bg-mist/70" style={{ left, top, width: size, height: size, animationDelay: delay }} />
-            ))}
-          </div>
-          <Demo />
-        </div>
-        <Scrub />
+        <Journey />
 
         <div aria-hidden="true" className="overflow-hidden bg-sun py-5 text-plum sm:py-7">
           <p className="slide display w-max text-[clamp(2.6rem,8vw,7.5rem)] whitespace-nowrap line-through decoration-raspberry decoration-[0.09em]">
@@ -67,20 +43,27 @@ export default function Home() {
           </dl>
         </section>
 
-        <section aria-labelledby="goals" className="gutter bg-plum py-24 text-moon lg:py-32">
+        <section id="all" aria-labelledby="goals" className="gutter bg-plum py-24 text-moon lg:py-32">
           <h2 id="goals" className="text-xl font-semibold text-mist">
             What do you want off your plate?
           </h2>
           <div className="mt-6">
-            {goals.map(([goal, answer], index) => (
+            {features.map(([goal, list], index) => (
               <details key={goal} name="goals" open={index === 0} className="group border-t border-violet last:border-b">
-                <summary className="display flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[clamp(1.8rem,5.4vw,5rem)] transition-[color,padding] duration-300 group-open:text-blush hover:pl-[2vw] hover:text-blush [&::-webkit-details-marker]:hidden">
+                <summary className="display flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[clamp(1.7rem,4.6vw,4.2rem)] transition-[color,padding] duration-300 group-open:text-blush hover:pl-[2vw] hover:text-blush [&::-webkit-details-marker]:hidden">
                   {goal}
                   <svg viewBox="0 0 24 24" className="size-[0.6em] flex-none transition-transform group-open:rotate-90" fill="currentColor" aria-hidden="true">
                     <path d="M7 4.5v15l12-7.5z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
                   </svg>
                 </summary>
-                <p className="max-w-[52ch] pb-8 text-xl leading-normal">{answer}</p>
+                <dl className="grid gap-x-10 gap-y-7 pt-2 pb-10 sm:grid-cols-2 lg:grid-cols-4">
+                  {list.map(([name, what], place) => (
+                    <div key={name} className="deal" style={{ animationDelay: `${place * 0.05}s` }}>
+                      <dt className="text-xl leading-tight font-bold">{name}</dt>
+                      <dd className="mt-1.5 max-w-[34ch] text-lg leading-snug text-mist">{what}</dd>
+                    </div>
+                  ))}
+                </dl>
               </details>
             ))}
           </div>

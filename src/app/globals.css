@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* The home page while its steps share one stage (see src/story/journey.tsx). */
+@custom-variant wide (&:where(.wide *));
+
 @theme {
   --color-plum: #1b1320;
   --color-dusk: #2a1f31;
@@ -136,6 +139,15 @@ body {
   }
 }
 
+/* On the stage the texts lie over the moon and the phone, so only what can be used catches the pointer. */
+.wide [data-panel] {
+  pointer-events: none;
+}
+.wide [data-panel] :is(button, a, input, h1, h2, h3, p, li, s),
+.controls > * {
+  pointer-events: auto;
+}
+
 /* The drawn person looks at the pointer and blinks. The phone leans towards it. */
 .eyes {
   transform: translate(calc(var(--x, 0) * 6px), calc(var(--y, 0) * 4px));
@@ -150,8 +162,44 @@ body {
   transform: perspective(900px) rotateY(calc(var(--x, 0) * 13deg)) rotateX(calc(var(--y, 0) * -10deg));
   transition: transform 0.25s ease-out;
 }
+/* Nothing keeps moving where nobody sees it. */
+[data-away='true'] :is(.eyes ellipse, .star, .pulse, .mouth, .voice, .call, .nudge, .trend, .sweep) {
+  animation: none !important;
+}
 .pulse {
   animation: pulse 1s infinite;
+}
+.mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: say 0.24s infinite alternate;
+}
+.voice {
+  animation: voice 0.5s infinite alternate;
+}
+/* "Press me": the button the hint is about. */
+.call {
+  animation: call 1.8s infinite;
+}
+.nudge {
+  animation: nudge 2.4s infinite;
+}
+/* Trends float on the moon and move a little with the pointer, the bigger ones more. */
+.trend {
+  transform: translate(calc(-50% + var(--x, 0) * var(--depth) * 1.3px), calc(-50% + var(--y, 0) * var(--depth) * 1.3px));
+  transition-property: background, color, box-shadow, transform;
+  animation: float 7s infinite ease-in-out;
+}
+.sweep {
+  background: conic-gradient(#d91f6370, #d91f6300 24%);
+  mask: radial-gradient(circle, #000 60%, transparent 71%);
+  animation: sweep 6s infinite linear;
+}
+.film-in {
+  animation: film-in 1.8s ease-out both;
+}
+.film-out {
+  animation: film-out 1.8s ease-out both;
 }
 .star {
   animation: twinkle 5s infinite;
@@ -164,6 +212,61 @@ body {
   }
   97% {
     transform: scaleY(0.08);
+  }
+}
+@keyframes say {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes voice {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+@keyframes call {
+  from {
+    box-shadow: 0 0 0 0 #d91f6399;
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 2.2rem #d91f6300;
+  }
+}
+@keyframes nudge {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateY(-3px) rotate(-10deg);
+  }
+  90% {
+    transform: translateY(1px) scale(0.88);
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -7px;
+  }
+}
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes film-in {
+  from {
+    transform: scale(1.18);
+  }
+}
+@keyframes film-out {
+  from {
+    transform: scale(1.02) translateY(2%);
+  }
+  to {
+    transform: scale(1.14) translateY(-2%);
   }
 }
 @keyframes pulse {
@@ -191,8 +294,30 @@ details::details-content {
 details[open]::details-content {
   height: auto;
 }
+details[open] .deal {
+  animation: deal 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) rotate(-2deg);
+  }
+}
 
 /* Tied to scrolling. Browsers without it simply show the finished state. */
+/* Stacked steps rise over each other like the moon over the horizon. */
+main:not(:has(.wide)) .rise {
+  background: linear-gradient(var(--was) 40vw, var(--is) 40vw);
+}
+main:not(:has(.wide)) .rise::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--is);
+  border-radius: 50% 50% 0 0 / 5vw 5vw 0 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -207,6 +332,16 @@ details[open]::details-content {
       animation: draw linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 35%;
+    }
+    main:not(:has(.wide)) .rise::before {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .arrive {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
     }
     .slide {
       animation: slide linear both;
@@ -227,6 +362,16 @@ details[open]::details-content {
   to {
     clip-path: inset(-10% -5% -10% 0);
     transform: none;
+  }
+}
+@keyframes rise {
+  from {
+    border-radius: 50% 50% 0 0 / 34vw 34vw 0 0;
+  }
+}
+@keyframes arrive {
+  from {
+    transform: perspective(900px) translateY(90px) rotateX(-28deg) rotate(-9deg) scale(0.8);
   }
 }
 @keyframes draw {
