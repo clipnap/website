@@ -63,7 +63,10 @@ body {
     color: #fff;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: background 0.15s, transform 0.15s;
+  }
+  .button:active {
+    transform: scale(0.95);
   }
   .button:hover {
     background: var(--color-wine);
@@ -130,5 +133,117 @@ body {
   ::after {
     transition-duration: 0.01ms !important;
     animation: none !important;
+  }
+}
+
+/* The drawn person looks at the pointer and blinks. The phone leans towards it. */
+.eyes {
+  transform: translate(calc(var(--x, 0) * 6px), calc(var(--y, 0) * 4px));
+  transition: transform 0.15s ease-out;
+}
+.eyes ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s infinite;
+}
+.phone {
+  transform: perspective(900px) rotateY(calc(var(--x, 0) * 13deg)) rotateX(calc(var(--y, 0) * -10deg));
+  transition: transform 0.25s ease-out;
+}
+.pulse {
+  animation: pulse 1s infinite;
+}
+.star {
+  animation: twinkle 5s infinite;
+}
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes twinkle {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* Rows that open and close smoothly, where the browser can do it. */
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.35s ease,
+    content-visibility 0.35s allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}
+
+/* Tied to scrolling. Browsers without it simply show the finished state. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  @supports (animation-timeline: view()) {
+    .wipe {
+      animation: wipe linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 32%;
+    }
+    .draw::before {
+      animation: draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+    .slide {
+      animation: slide linear both;
+      animation-timeline: view();
+    }
+    .roll {
+      animation: roll linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+    transform: translateX(-3vw);
+  }
+  to {
+    clip-path: inset(-10% -5% -10% 0);
+    transform: none;
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(4vw);
+  }
+  to {
+    transform: translateX(calc(-100% + 96vw));
+  }
+}
+@keyframes roll {
+  from {
+    transform: translateX(60%) rotate(200deg);
   }
 }

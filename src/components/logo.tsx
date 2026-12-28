@@ -1,4 +1,4 @@
-export const Mark = ({ className }: { className?: string }) => (
+export const Mark = ({ className, play = 'var(--color-raspberry)' }: { className?: string; play?: string }) => (
   <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
     <path
       d="M86.30 70.49A41.6875 41.6875 0 1 1 74.83 16.51A32.34375 32.34375 0 1 0 86.30 70.49Z"
@@ -9,8 +9,8 @@ export const Mark = ({ className }: { className?: string }) => (
     />
     <path
       d="M54.3 35.5L75.2 47.1L54.3 58.7Z"
-      fill="var(--color-raspberry)"
-      stroke="var(--color-raspberry)"
+      fill={play}
+      stroke={play}
       strokeWidth="7.85"
       strokeLinejoin="round"
     />

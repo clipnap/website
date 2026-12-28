@@ -1,120 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-import { Speaker } from '@/components/speaker';
-
-/** Simplified app screens, one per step. */
-const Film = () => (
-  <div className="relative mx-auto aspect-[4/5] w-full max-w-[26rem] overflow-hidden rounded-3xl">
-    <Speaker talking={0.6} />
-    <svg viewBox="0 0 100 125" className="absolute inset-0 size-full" fill="none" stroke="#fff" strokeWidth="1" aria-hidden="true">
-      <path d="M8 20V8h12M80 8h12v12M92 105v12H80M20 117H8v-12" />
-    </svg>
-    <p className="absolute top-9 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-plum/80 px-3.5 py-1 font-bold text-white tabular-nums">
-      <i className="size-2.5 rounded-full bg-raspberry" />
-      0:42
-    </p>
-  </div>
-);
-
-const changes = [
-  ['11 pauses cut', true],
-  ['6 filler words cut', true],
-  ['Captions, large', true],
-  ['Slow zoom on the first line', false],
-  ['Music, quiet under the voice', true],
-] as const;
-const EditSketch = () => (
-  <div className="rounded-3xl bg-plum p-6 text-moon sm:p-8">
-    <p className="display text-4xl">1:00 cut to 0:34</p>
-    <ul className="mt-5">
-      {changes.map(([name, on]) => (
-        <li key={name} className={`flex items-center justify-between gap-4 border-t border-violet py-3.5 text-lg ${on ? '' : 'text-mist line-through'}`}>
-          {name}
-          <span className={`flex h-6 w-10 flex-none rounded-full p-[3px] ${on ? 'bg-raspberry' : 'bg-[#6d5c78]'}`}>
-            <span className={`size-[18px] rounded-full bg-white ${on ? 'translate-x-4' : ''}`} />
-          </span>
-        </li>
-      ))}
-    </ul>
-  </div>
-);
-
-const Write = () => (
-  <div className="rounded-3xl bg-white p-6 text-xl leading-relaxed text-plum shadow-[0_30px_50px_-30px_#4a2447] sm:p-8">
-    <p>
-      I waited two years to buy a good grinder. Don’t. Grind right before you brew and even cheap beans taste better.{' '}
-      <mark className="rounded bg-sun/50 px-1 text-plum">It also cures headaches.</mark>
-    </p>
-    <p className="mt-3 text-wine">#homecoffee #coffeetips</p>
-    <p className="mt-6 rounded-2xl bg-petal p-4 text-base leading-normal">
-      <b>Check this sentence.</b> It is a health claim. Try: “My mornings feel better too.”
-    </p>
-  </div>
-);
-
-const week = [
-  ['Mon', []],
-  ['Tue', [[52, 18, 'Reel']]],
-  ['Wed', []],
-  ['Thu', [[24, 14, 'Story'], [60, 18, 'Reel']]],
-  ['Fri', []],
-  ['Sat', [[34, 18, 'Reel']]],
-  ['Sun', []],
-] as const;
-const Schedule = () => (
-  <div className="grid h-[min(26rem,52vh)] min-h-72 grid-cols-7 overflow-hidden rounded-3xl bg-white text-plum">
-    {week.map(([day, slots]) => (
-      <div key={day} className="relative border-l border-line pt-3 text-center font-semibold first:border-l-0">
-        {day}
-        {slots.map(([top, height, name]) => (
-          <span
-            key={top}
-            className={`absolute inset-x-[6%] grid place-items-center rounded-lg text-[0.8125rem] font-bold sm:text-base ${
-              name === 'Reel' ? 'bg-raspberry text-white' : 'bg-pink'
-            }`}
-            style={{ top: `${top}%`, height: `${height}%` }}>
-            {name}
-          </span>
-        ))}
-      </div>
-    ))}
-  </div>
-);
-
-const Post = () => (
-  <div className="flex items-end gap-5">
-    <div className="aspect-[9/16] w-[46%] max-w-56 flex-none overflow-hidden rounded-3xl">
-      <Speaker talking={0.2} />
-    </div>
-    <div className="pb-4 text-plum">
-      <p className="display text-[clamp(1.5rem,7vw,2.25rem)]">Tonight, 7:30 PM</p>
-      <p className="mt-3 text-lg">Everything is ready. Post it?</p>
-      <p className="mt-5 inline-block rounded-[13px] bg-plum px-5 py-3 font-bold text-white">Yes, post it</p>
-    </div>
-  </div>
-);
-
-const Learn = () => (
-  <figure>
-    <svg viewBox="0 0 400 230" className="w-full" role="img" aria-label="A chart: most viewers leave four seconds into the video.">
-      <path d="M0 14C40 18 60 24 84 60C112 122 170 128 240 138S360 154 400 160V230H0Z" fill="#f9dde6" />
-      <path d="M0 14C40 18 60 24 84 60C112 122 170 128 240 138S360 154 400 160" fill="none" stroke="#d91f63" strokeWidth="6" />
-      <path d="M96 0V230" stroke="#1b1320" strokeWidth="2" strokeDasharray="5 6" />
-      <circle cx="96" cy="84" r="9" fill="#1b1320" />
-      <text x="112" y="40" fontSize="19" fontWeight="700" fill="#1b1320">
-        Most people leave at 0:04
-      </text>
-      <text x="112" y="64" fontSize="16" fill="#5d5363">
-        Say the tip first next time
-      </text>
-    </svg>
-    <figcaption className="mt-4 text-lg text-slate">3 more posts until we can be sure about your best time to post.</figcaption>
-  </figure>
-);
+import { EditSketch, Film, Learn, Post, Schedule, Write } from '@/components/sketches';
 
 const steps = [
-  { name: 'Film', look: 'bg-violet text-moon', sketch: <Film />, title: 'You film', text: 'Talk to your phone the way you do now. Long pauses, false starts and “um” are fine.' },
+  { name: 'Film', look: 'bg-violet text-moon', sketch: <Film />, title: 'You film', text: 'Talk to your phone the way you do now. Long pauses, false starts and “um” are fine. Try the button: your real camera stays off.' },
   { name: 'Edit', look: 'bg-raspberry text-white', sketch: <EditSketch />, title: 'It makes the edit', text: 'Pauses and filler words go, captions and zooms come in. You can also say what you want changed, or do it all by hand.' },
   { name: 'Write', look: 'bg-pink text-plum', sketch: <Write />, title: 'It writes the caption', text: 'In your tone and the language you post in. A risky claim about health or money is flagged before anyone sees it.' },
   { name: 'Schedule', look: 'bg-sun text-plum', sketch: <Schedule />, title: 'It plans the week', text: 'Every post has a day and a time, in your time zone. Move them around as you like.' },
@@ -147,6 +37,7 @@ export function Scrub() {
     const element = strip.current!;
     if (!wide) {
       element.style.transform = '';
+      element.querySelectorAll<HTMLElement>('[data-sketch]').forEach((sketch) => (sketch.style.transform = ''));
       return setDistance(0);
     }
     const resize = new ResizeObserver(() => setDistance(element.offsetWidth - document.documentElement.clientWidth));
@@ -164,6 +55,11 @@ export function Scrub() {
       const middle = Math.max(0, (done * distance) / innerWidth + 0.5 - intro) / panel;
       head.current!.style.left = `${(middle / steps.length) * 100}%`;
       setCurrent(Math.min(steps.length - 1, Math.floor(middle)));
+      // How far each picture is from the middle, in windows. It glides and tilts a little on its way in and out.
+      strip.current!.querySelectorAll<HTMLElement>('[data-sketch]').forEach((sketch, index) => {
+        const away = intro + panel * (index + 0.5) - (done * distance) / innerWidth - 0.5;
+        sketch.style.transform = `translateX(${away * 7}vw) rotate(${away * 5}deg)`;
+      });
     };
     move();
     addEventListener('scroll', move, { passive: true });
@@ -180,11 +76,11 @@ export function Scrub() {
       <div className={wide ? 'sticky top-0 flex h-svh flex-col overflow-hidden' : ''}>
         <div ref={strip} className={wide ? 'flex min-h-0 w-max flex-1' : ''}>
           <div className={`gutter flex flex-col justify-center py-20 text-moon `} style={wide ? { width: `${intro * 100}vw` } : undefined}>
-            <h2 id="steps" className="display text-[clamp(2.3rem,5.2vw,5.5rem)]">
+            <h2 id="steps" className="wipe display text-[clamp(2.3rem,5.2vw,5.5rem)]">
               One video, from your phone to your feed
             </h2>
             <p className="mt-6 max-w-[44ch] text-lg text-mist">
-              Clipnap takes care of all six steps. You can step in at any of them. The screens show example content.
+              Clipnap takes care of all six steps, and you can step in at any of them. The screens are examples you can play with.
             </p>
           </div>
           {steps.map(({ name, look, sketch, title, text }) => (
@@ -200,7 +96,7 @@ export function Scrub() {
                 <h3 className="display text-[clamp(2.1rem,4.2vw,4.5rem)]">{title}</h3>
                 <p className="mt-5 max-w-[36ch] text-xl leading-normal">{text}</p>
               </div>
-              {sketch}
+              <div data-sketch>{sketch}</div>
             </article>
           ))}
         </div>

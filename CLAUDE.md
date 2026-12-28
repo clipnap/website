@@ -22,4 +22,8 @@ The public site at clipnap.com. Next.js static export, Tailwind, Motion, Lenis. 
 - Colours: plum `#1B1320` (night, text), white, raspberry `#D91F63` for the main button, the playhead and one full band. Pink `#F0A3BD` and yellow `#F0B93A` only inside the drawings.
 - Type: Archivo, stretched wide and heavy, for headings. Figtree, the app's font, for everything else. Never Inter or Roboto.
 - No stock icons, no three-column feature cards with checkmarks, no small capital labels above headings.
-- Motion only where something is cut, played or scrubbed. All of it stops under `prefers-reduced-motion`.
+
+## Movement (the owner asked for more of it on 2026-12-28)
+- The six steps on the home page are small working screens (`src/components/sketches.tsx`). Everything in them is an example and nothing leaves the page: the record button never uses the visitor's camera.
+- `data-look` makes an element follow the pointer. Headings, lines and the word strip move with CSS scroll animations in `globals.css`; browsers without them show the finished state.
+- Whatever can be dragged also works with the keyboard. With "reduce motion" on, nothing moves by itself.

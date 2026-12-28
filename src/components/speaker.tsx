@@ -33,8 +33,10 @@ export const Speaker = ({ talking = 0, asleep = false }: { talking?: number; asl
         <path d="M106 184q9 7 18 0M150 184q9 7 18 0" fill="none" stroke="#1b1320" strokeWidth="4" strokeLinecap="round" />
       ) : (
         <>
-          <ellipse cx="115" cy="183" rx="5.5" ry="7" fill="#1b1320" />
-          <ellipse cx="159" cy="183" rx="5.5" ry="7" fill="#1b1320" />
+          <g className="eyes" fill="#1b1320">
+            <ellipse cx="115" cy="183" rx="5.5" ry="7" />
+            <ellipse cx="159" cy="183" rx="5.5" ry="7" />
+          </g>
           <path d="M103 168q11-7 22-2M149 166q11-5 22 2" fill="none" stroke="#1b1320" strokeWidth="4" strokeLinecap="round" />
         </>
       )}
