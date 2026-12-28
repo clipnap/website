@@ -1,0 +1,134 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-plum: #1b1320;
+  --color-dusk: #2a1f31;
+  --color-violet: #4a2447;
+  --color-raspberry: #d91f63;
+  --color-wine: #b8144f;
+  --color-pink: #f0a3bd;
+  --color-blush: #ff8fb5;
+  --color-petal: #f9dde6;
+  --color-sun: #f0b93a;
+  --color-mist: #bdb0c4;
+  --color-moon: #f7f2f8;
+  --color-slate: #5d5363;
+  --color-line: #e4dbe7;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-archivo), var(--font-figtree), system-ui, sans-serif;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: #fff;
+  color: var(--color-plum);
+  font: 400 1.0625rem/1.6 var(--font-sans);
+  overflow-x: clip;
+}
+::selection {
+  background: var(--color-raspberry);
+  color: #fff;
+}
+:focus-visible {
+  outline: 3px solid var(--color-blush);
+  outline-offset: 3px;
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 116%;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .gutter {
+    padding-inline: max(5vw, 20px);
+  }
+  .silence {
+    background: repeating-linear-gradient(115deg, currentColor 0 2px, transparent 2px 8px);
+  }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 13px;
+    background: var(--color-raspberry);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .button:hover {
+    background: var(--color-wine);
+  }
+}
+
+/* Long texts: privacy, terms, data deletion. */
+.prose h2 {
+  margin: 2.8rem 0 0.7rem;
+  font: 800 1.45rem/1.2 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+.prose h3 {
+  margin: 1.6rem 0 0.3rem;
+  font-weight: 700;
+}
+.prose p,
+.prose li {
+  max-width: 68ch;
+}
+.prose p + p {
+  margin-top: 0.8rem;
+}
+.prose ul,
+.prose ol {
+  margin: 0.8rem 0;
+  padding-left: 1.3rem;
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li {
+  margin: 0.4rem 0;
+}
+.prose a {
+  color: var(--color-wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose dl {
+  margin: 1rem 0;
+  border-top: 1px solid var(--color-line);
+}
+.prose dl > div {
+  display: grid;
+  gap: 0.2rem 2rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.prose dt {
+  font-weight: 700;
+}
+@media (min-width: 760px) {
+  .prose dl > div {
+    grid-template-columns: 13rem 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
