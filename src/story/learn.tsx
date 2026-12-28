@@ -8,13 +8,6 @@ import { InPhone, MoonDock, Step, useStill, useStory } from './story';
 import { Caption } from './talk';
 import { lessons } from './texts';
 
-const parts = [
-  ['Reach', 70],
-  ['Watch time', 60],
-  ['Interaction', 75],
-  ['Rhythm', 80],
-] as const;
-
 // The curve of a 15 second video. Every piece is a cubic Bézier, so any point on it can be calculated.
 const curve = [
   [0, 14, 40, 18, 60, 24, 84, 60],
@@ -61,49 +54,7 @@ export function Learn() {
   return (
     <Step step={7}>
       <div ref={box} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 gap-y-7 wide:gap-x-[3vw] wide:gap-y-[3.4svh]">
-        <div role="img" aria-label="Profile score 70 out of 100" className="relative grid w-32 place-items-center sm:w-44 wide:w-[27svh]">
-          <MoonDock step={7} className="absolute inset-[14%]" />
-          <svg viewBox="0 0 100 100" className="relative w-full" aria-hidden="true">
-            <circle cx="50" cy="50" r="45" fill="none" stroke="#e4dbe7" strokeWidth="9" />
-            <motion.circle
-              cx="50"
-              cy="50"
-              r="45"
-              fill="none"
-              stroke="#d91f63"
-              strokeWidth="9"
-              strokeLinecap="round"
-              transform="rotate(-90 50 50)"
-              initial={false}
-              animate={{ pathLength: seen || still ? 0.7 : 0.02 }}
-              transition={{ duration: still ? 0 : 1.4, ease: 'easeOut' }}
-            />
-            <text x="50" y="57" textAnchor="middle" className="fill-plum font-display text-[30px] font-extrabold">
-              70
-            </text>
-            <text x="50" y="69" textAnchor="middle" className="fill-plum text-[8.5px] font-semibold">
-              Profile score
-            </text>
-          </svg>
-        </div>
-        <ul className="grid gap-3 font-semibold">
-          {parts.map(([name, value], index) => (
-            <li key={name} className="grid grid-cols-[minmax(0,6.2rem)_minmax(0,1fr)_1.8rem] items-center gap-2 sm:gap-4">
-              {name}
-              <span className="h-3 overflow-hidden rounded-full bg-line">
-                <motion.span
-                  className="block h-full origin-left rounded-full bg-raspberry"
-                  initial={false}
-                  animate={{ scaleX: seen || still ? value / 100 : 0 }}
-                  transition={{ duration: still ? 0 : 1, delay: still ? 0 : 0.15 * index, ease: 'easeOut' }}
-                />
-              </span>
-              {value}
-            </li>
-          ))}
-        </ul>
-
-        <InPhone step={7} className="h-[13rem] justify-self-center sm:h-[16rem] wide:h-[29svh]">
+        <InPhone step={7} className="h-[13rem] justify-self-center sm:h-[16rem] wide:h-[42svh]">
           <Speaker speaking={x > 0 && x < 400} />
           <Caption said={words} at={Math.min(words.length - 1, Math.floor((x / 400) * words.length))} />
         </InPhone>
@@ -111,7 +62,7 @@ export function Learn() {
           <p className="display text-[clamp(1.3rem,2vw,2rem)] tabular-nums">
             {watching}% still watching at {time}
           </p>
-          <div className="relative mt-3 h-36 rounded-lg wide:h-[21svh] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-blush">
+          <div className="relative mt-3 h-36 rounded-lg wide:h-[30svh] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-blush">
             <svg viewBox="0 0 400 230" preserveAspectRatio="none" className="size-full overflow-visible" aria-hidden="true">
               <clipPath id="watched">
                 <rect width={x} height="230" />
@@ -142,7 +93,32 @@ export function Learn() {
             />
           </div>
         </div>
-        <div className="col-span-2 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-plum p-4 pl-5 text-white">
+        <div role="img" aria-label="Profile score 70 out of 100" className="relative grid w-32 place-items-center sm:w-44 justify-self-center wide:w-[24svh]">
+          <MoonDock step={7} className="absolute inset-[14%]" />
+          <svg viewBox="0 0 100 100" className="relative w-full" aria-hidden="true">
+            <circle cx="50" cy="50" r="45" fill="none" stroke="#e4dbe7" strokeWidth="9" />
+            <motion.circle
+              cx="50"
+              cy="50"
+              r="45"
+              fill="none"
+              stroke="#d91f63"
+              strokeWidth="9"
+              strokeLinecap="round"
+              transform="rotate(-90 50 50)"
+              initial={false}
+              animate={{ pathLength: seen || still ? 0.7 : 0.02 }}
+              transition={{ duration: still ? 0 : 1.4, ease: 'easeOut' }}
+            />
+            <text x="50" y="57" textAnchor="middle" className="fill-plum font-display text-[30px] font-extrabold">
+              70
+            </text>
+            <text x="50" y="69" textAnchor="middle" className="fill-plum text-[8.5px] font-semibold">
+              Profile score
+            </text>
+          </svg>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-plum p-4 pl-5 text-white">
           <p className="flex-1 basis-60 font-display text-xl leading-tight font-extrabold tracking-tight">{lesson}</p>
           <button
             type="button"

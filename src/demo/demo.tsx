@@ -17,13 +17,6 @@ const on: Tools = { pauses: true, fillers: true, captions: true, zoom: true };
 // Everything the edit takes out, in the order it goes.
 const cuts = tokens.flatMap(({ kind }, id) => (kind === 'word' ? [] : [id]));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const names: Record<keyof Tools, string> = {
-  pauses: 'Cut pauses',
-  fillers: 'Cut filler words',
-  captions: 'Captions',
-  zoom: 'Zoom on cuts',
-};
-
 /** Up to three words on screen at once, never across a silence or a full stop. */
 function captionOf(left: Piece[], words: Map<number, string>, current: number) {
   let group: number[] = [];
@@ -197,23 +190,6 @@ export function Demo({ away }: { away: boolean }) {
               ? `${seconds(rawLength)} seconds, uncut`
               : `${seconds(rawLength)} seconds cut to ${seconds(total)}`}
           </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-1 xl:ml-auto">
-            {(Object.keys(names) as (keyof Tools)[]).map((tool) => (
-              <button
-                key={tool}
-                type="button"
-                role="switch"
-                aria-checked={tools[tool]}
-                onClick={byUser(() => setTools({ ...tools, [tool]: !tools[tool] }))}
-                className="flex min-h-11 cursor-pointer items-center gap-2.5 font-semibold">
-                <span
-                  className={`flex h-6 w-10 rounded-full p-[3px] transition-colors ${tools[tool] ? 'bg-raspberry' : 'bg-[#6d5c78]'}`}>
-                  <span className={`size-[18px] rounded-full bg-white transition-transform ${tools[tool] ? 'translate-x-4' : ''}`} />
-                </span>
-                {names[tool]}
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="relative h-20 rounded-xl wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">

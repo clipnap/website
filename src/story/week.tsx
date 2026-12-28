@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { hour } from './speech';
-import { MoonDock, Screen, Step, useStory } from './story';
+import { Screen, Step, useStory } from './story';
 
 export const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const first = 480;
@@ -66,7 +66,6 @@ export function Week() {
   return (
     <Step step={5}>
       <div className="relative">
-        <MoonDock step={5} className="absolute -top-[14svh] -right-[7svh] w-[34svh]" />
         <Screen step={5}>
           <Speaker talking={0.3} />
         </Screen>

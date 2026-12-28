@@ -3,12 +3,14 @@ import { useInView, useMotionValue } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Moon } from '@/components/moon';
+import { scroller } from '@/components/smooth';
 import { Demo } from '@/demo/demo';
 import { Edit } from './edit';
 import { Film } from './film';
 import { Ideas } from './ideas';
 import { Learn } from './learn';
 import { Post } from './post';
+import { isNew, nextStop, type Push } from './snap';
 import { colors, Shell, StoryContext, useMedia } from './story';
 import { steps, topics } from './texts';
 import { Week } from './week';
@@ -19,7 +21,7 @@ const query = ['(min-width: 1200px) and (min-height: 600px)', '(min-width: 1024p
   .map((size) => `${size} and (prefers-reduced-motion: no-preference)`)
   .join(', ');
 // Fixed places, so the server and the browser draw the same sky.
-const stars = Array.from({ length: 60 }, (_, i) => ({
+const stars = Array.from({ length: 30 }, (_, i) => ({
   left: `${(i * 61.8) % 100}%`,
   top: `${(i * 37.3) % 96}%`,
   size: 1.5 + (i % 3),
@@ -27,8 +29,8 @@ const stars = Array.from({ length: 60 }, (_, i) => ({
 }));
 
 const last = steps.length;
-/** The part of a step's scrolling during which it stands still. The opening leaves almost at once. */
-const rest = (step: number) => (step ? 0.5 : 0.06);
+/** The part of a step's scrolling during which it stands still. */
+const rest = 0.1;
 /** How full the moon is in every step. */
 const phases = [0, 0.95, 0.3, 0.8, 1.2, 1.2, 1.6, 4];
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
@@ -65,9 +67,9 @@ export function Journey() {
   const stage = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const moon = useRef<HTMLDivElement>(null);
+  const corner = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
-  const head = useRef<HTMLDivElement>(null);
   const phase = useMotionValue(0);
   const turn = useMotionValue(0);
   // Every new idea gives the moon a push.
@@ -83,8 +85,7 @@ export function Journey() {
     turn.set(turn.get() + 1.6);
   };
   const goTo = (one: number) => {
-    const { top } = section.current!.getBoundingClientRect();
-    if (wide) scrollTo({ top: scrollY + top + (one + rest(one) / 2) * unit(), behavior: 'smooth' });
+    if (wide) stage.current!.dispatchEvent(new CustomEvent('go', { detail: one }));
     else
       document
         .querySelector(`[data-panel="${one}"]`)!
@@ -105,14 +106,15 @@ export function Journey() {
     };
 
     const draw = () => {
-      const along = Math.min(last + rest(last), Math.max(0, -section.current!.getBoundingClientRect().top / unit()));
+      const along = Math.min(last + rest, Math.max(0, -section.current!.getBoundingClientRect().top / unit()));
       const from = Math.min(last, Math.floor(along));
       const to = Math.min(last, from + 1);
-      const part = from === last ? 0 : clamp((along - from - rest(from)) / (1 - rest(from)));
+      const part = from === last ? 0 : clamp((along - from - rest) / (1 - rest));
       const eased = smooth(part);
       const arc = Math.sin(Math.PI * eased);
 
-      const dock = (name: string, one: number) => placeOf(box.querySelector<HTMLElement>(`[data-${name}="${one}"]`)!, box);
+      // Steps without a place of their own for the moon leave it in the corner.
+      const dock = (name: string, one: number) => placeOf(box.querySelector<HTMLElement>(`[data-${name}="${one}"]`) ?? corner.current!, box);
       const [a, b] = [dock('dock', from), dock('dock', to)];
       // Going into the edit, the camera flies into the phone. Everywhere else it just takes a small swing.
       const dive = from === 2 ? 1.5 : 0.12;
@@ -152,9 +154,7 @@ export function Journey() {
       });
       sky.current!.style.transform = `translate3d(${-along * 5}vw,0,0)`;
       bar.current!.style.transform = `translateY(${(1 - clamp((along - 0.4) * 2.5)) * 160}%)`;
-      const now = part > 0.5 ? to : from;
-      head.current!.style.left = `${(clamp((along - 1 + (1 - rest(1)) / 2) / last) * 100).toFixed(2)}%`;
-      setStep(now);
+      setStep(part > 0.5 ? to : from);
     };
     let frame = 0;
     const ask = () => {
@@ -180,6 +180,111 @@ export function Journey() {
       panels().forEach(({ style }) => (style.transform = style.opacity = style.visibility = ''));
     };
   }, [wide, phone]);
+
+  // On the stage one scroll is one step, however long it is, and nothing stops halfway.
+  useEffect(() => {
+    if (!wide) return;
+    const box = stage.current!;
+    let last: Push = { at: 0, size: 0 };
+    let busy = 0;
+    let before = scrollY;
+    let down = true;
+    let touching = false;
+    // Where the page belongs after the window changes size. Undefined below the steps.
+    let home: number | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+
+    /** The opening, every step, and the first thing after them. */
+    const stops = () => {
+      const top = scrollY + section.current!.getBoundingClientRect().top;
+      return [top, ...steps.map((_, index) => top + (index + 1 + rest / 2) * unit()), top + section.current!.offsetHeight].map(Math.round);
+    };
+    const go = (index: number) => {
+      const top = stops()[index];
+      const duration = Math.min(2, 0.9 + (0.2 * Math.abs(top - scrollY)) / unit());
+      busy = performance.now() + duration * 1000;
+      home = index;
+      scroller.lenis?.scrollTo(top, { duration, easing: (part) => 1 - (1 - part) ** 2.2, force: true });
+    };
+    const isBusy = () => performance.now() < busy;
+    // A new scroll may start while the last step is still landing.
+    const isLanding = () => isBusy() && busy - performance.now() < 500;
+    const onward = (toward: boolean) => {
+      const all = stops();
+      const next = nextStop(isBusy() && home !== undefined ? all[home] : scrollY, all, toward);
+      if (next !== undefined) go(all.indexOf(next));
+    };
+
+    const wheel = (event: WheelEvent) => {
+      if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      // The time it was made, not when a busy page got to it.
+      const push = { at: event.timeStamp, size: Math.abs(event.deltaY) };
+      const fresh = isNew(push, last);
+      last = push;
+      const toward = event.deltaY > 0;
+      const all = stops();
+      const end = all.at(-1)!;
+      // From the end of the steps on, the page scrolls as usual.
+      if (!isBusy() && (scrollY > end + 2 || (toward && fresh && scrollY >= end - 2))) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (isBusy() ? fresh && isLanding() : fresh || !all.some((stop) => Math.abs(stop - scrollY) <= 2)) onward(toward);
+    };
+    const key = (event: KeyboardEvent) => {
+      const from = event.target as HTMLElement;
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || from.closest('input')) return;
+      if (event.key === ' ' && from.closest('button, a, summary')) return;
+      const toward = event.key === 'ArrowDown' || event.key === 'PageDown' || (event.key === ' ' && !event.shiftKey);
+      if (!toward && !['ArrowUp', 'PageUp', ' '].includes(event.key)) return;
+      const end = stops().at(-1)!;
+      if (!isBusy() && (scrollY > end + 2 || (toward && scrollY >= end - 2))) return;
+      event.preventDefault();
+      if (!isBusy() || isLanding()) onward(toward);
+    };
+    // A finger or the scroll bar can stop anywhere. The page then finishes the step in the same direction.
+    const settle = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const all = stops();
+        if (touching || isBusy() || scroller.lenis?.isScrolling === 'smooth') return settle();
+        if (scrollY > all.at(-1)! - 2) home = undefined;
+        else if (all.some((stop) => Math.abs(stop - scrollY) <= 2)) home = all.findIndex((stop) => Math.abs(stop - scrollY) <= 2);
+        else onward(down);
+      }, 140);
+    };
+    const scrolled = () => {
+      if (scrollY !== before) down = scrollY > before;
+      before = scrollY;
+      settle();
+    };
+    const touch = ({ touches }: TouchEvent) => {
+      touching = touches.length > 0;
+      if (!touching) settle();
+    };
+    const resized = () => home !== undefined && scroller.lenis?.scrollTo(stops()[home], { immediate: true, force: true });
+    const asked = (event: Event) => go((event as CustomEvent<number>).detail);
+
+    addEventListener('wheel', wheel, { passive: false, capture: true });
+    addEventListener('keydown', key);
+    addEventListener('scroll', scrolled, { passive: true });
+    addEventListener('touchstart', touch, { passive: true });
+    addEventListener('touchend', touch, { passive: true });
+    addEventListener('touchcancel', touch, { passive: true });
+    addEventListener('resize', resized);
+    box.addEventListener('go', asked);
+    settle();
+    return () => {
+      clearTimeout(timer);
+      removeEventListener('wheel', wheel, { capture: true });
+      removeEventListener('keydown', key);
+      removeEventListener('scroll', scrolled);
+      removeEventListener('touchstart', touch);
+      removeEventListener('touchend', touch);
+      removeEventListener('touchcancel', touch);
+      removeEventListener('resize', resized);
+      box.removeEventListener('go', asked);
+    };
+  }, [wide]);
 
   // The planned video moved, or the steps started over with a new idea.
   useLayoutEffect(() => {
@@ -212,9 +317,9 @@ export function Journey() {
   ));
   return (
     <StoryContext value={story}>
-      <section ref={section} aria-label="How it works" className={`relative bg-plum ${wide ? 'wide' : ''}`} style={wide ? { height: `calc(100svh + ${last + rest(last)} * max(92svh, 620px))` } : undefined}>
+      <section ref={section} aria-label="How it works" className={`relative bg-plum ${wide ? 'wide' : ''}`} style={wide ? { height: `calc(100svh + ${last + rest} * max(92svh, 620px))` } : undefined}>
         {/* On wide screens the link to this part has to land inside the first step. */}
-        {wide && <div id="how" className="absolute" style={{ top: `calc(${1 + rest(1) / 2} * max(92svh, 620px))` }} />}
+        {wide && <div id="how" className="absolute" style={{ top: `calc(${1 + rest / 2} * max(92svh, 620px))` }} />}
         <div ref={stage} className="wide:sticky wide:top-0 wide:h-svh wide:overflow-hidden">
           {wide && (
             <div aria-hidden="true">
@@ -225,6 +330,7 @@ export function Journey() {
               {colors.map((color, index) => (
                 <div key={index} data-ground className="absolute inset-0" style={{ background: index > 1 ? color : undefined }} />
               ))}
+              <div ref={corner} className="absolute top-[3svh] right-[max(5vw,20px)] aspect-square w-[10svh]" />
               <div ref={moon} className="absolute top-0 left-0 aspect-square w-[min(66svh,46vw)]">
                 <Moon className="absolute inset-0" phase={phase} turn={turn} />
               </div>
@@ -266,20 +372,12 @@ export function Journey() {
                     type="button"
                     onClick={() => goTo(index + 1)}
                     aria-current={index + 1 === step ? 'step' : undefined}
-                    className={`flex h-14 flex-1 cursor-pointer items-center gap-2 border-l border-violet px-4 text-left font-semibold transition-colors first:border-l-0 ${
+                    className={`h-14 flex-1 cursor-pointer font-semibold transition-colors ${
                       index + 1 === step ? 'bg-violet' : 'text-mist hover:text-white'
                     }`}>
                     {name}
-                    {done.has(index + 1) && (
-                      <svg viewBox="0 0 24 24" role="img" aria-label="tried" className="size-4.5 text-blush" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M5 13l4.5 4.5L19 7" />
-                      </svg>
-                    )}
                   </button>
                 ))}
-                <div ref={head} aria-hidden="true" className="pointer-events-none absolute -top-1 bottom-0 w-[3px] bg-raspberry">
-                  <div className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-raspberry" />
-                </div>
               </nav>
             </>
           )}

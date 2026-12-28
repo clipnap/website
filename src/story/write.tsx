@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { speech } from './speech';
-import { Chips, InPhone, MoonDock, Step, useStill, useStory } from './story';
+import { Chips, InPhone, Step, useStill, useStory } from './story';
 import { Caption } from './talk';
 
 const networks = ['Instagram', 'LinkedIn', 'Threads', 'YouTube Shorts', 'TikTok'];
@@ -22,7 +22,7 @@ export function Write() {
     idea.youtube,
     `${idea.hook.toLowerCase()} wait for the end`,
   ];
-  const notes = [about.tags, 'Longer, ends with a question, no hashtags', 'Short, made to start a conversation', 'Title with the words people search for', 'Everything is ready. The last tap is yours'];
+  const notes = ['', 'Longer, ends with a question, no hashtags', 'Short, made to start a conversation', 'Title with the words people search for', 'Everything is ready. The last tap is yours'];
   const text = texts[network];
   const risky = network === 0 && !fixed;
   const seen = !wide || step === 4;
@@ -38,11 +38,9 @@ export function Write() {
   return (
     <Step step={4}>
       <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] wide:gap-[2.4vw]">
-        <MoonDock step={4} className="absolute -top-[9svh] -left-[1.5svh] w-[min(36svh,24vw)]" />
         <InPhone step={4} className="mx-auto h-[24rem] wide:h-[min(58svh,38vw)]">
           <Speaker talking={0.3} />
           <Caption said={speech(idea.hook).filter(({ out }) => !out)} at={2} />
-          <p className="absolute inset-x-0 bottom-0 bg-linear-to-t from-plum to-transparent px-[6cqw] pt-[16cqw] pb-[7cqw] text-[6cqw] leading-tight font-bold text-white">{networks[network]}</p>
         </InPhone>
         <div className="relative rounded-3xl bg-white p-5 shadow-[0_30px_50px_-30px_#4a2447] sm:p-7">
           <Chips
@@ -54,7 +52,7 @@ export function Write() {
               setTyped(0);
             }}
           />
-          <div className="mt-5 min-h-40 text-xl leading-relaxed">
+          <div className="mt-5 min-h-32 text-xl leading-relaxed">
             <p className="sr-only">
               {text} {risky && about.claim}
             </p>
@@ -72,10 +70,9 @@ export function Write() {
               )}
             </p>
           </div>
-          <p className="mt-2 font-semibold text-wine">{notes[network]}</p>
           <div role="status" className="mt-5 flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl bg-petal p-4 leading-snug">
             {network ? (
-              <p>Same idea, rewritten for this network.</p>
+              <p>{notes[network]}.</p>
             ) : fixed ? (
               <p>
                 <b>Claim check passed.</b> Nothing risky left.

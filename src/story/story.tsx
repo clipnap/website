@@ -143,7 +143,7 @@ export const colors = ['var(--color-plum)', 'var(--color-plum)', 'var(--color-vi
 /** One step: what it does on the left, and something to try on the right. */
 export function Step({ step, hint, children }: { step: number; hint?: string; children: React.ReactNode }) {
   const { wide, step: current, done, goTo, topic, trend, pick } = useStory();
-  const { title, text, also, hint: usual } = steps[step - 1];
+  const { title, text, hint: usual } = steps[step - 1];
   const box = useRef<HTMLElement>(null);
   const near = useInView(box);
   const dark = step === 5;
@@ -161,23 +161,16 @@ export function Step({ step, hint, children }: { step: number; hint?: string; ch
       className={`rise gutter relative isolate grid gap-9 pt-[calc(4rem+5vw)] pb-20 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-center lg:gap-[4vw] wide:absolute wide:inset-x-0 wide:top-0 wide:bottom-14 wide:py-0 ${step < 3 ? 'text-moon' : step === 3 ? 'text-white' : 'text-plum'}`}>
       <div>
         <h2 className="display text-[clamp(2.1rem,min(3.9vw,7.4svh),4.2rem)]">{title}</h2>
-        <p className="mt-5 max-w-[40ch] text-lg leading-normal">{text}</p>
-        <ul className="mt-5 max-w-[44ch] font-semibold">
-          {also.map((one) => (
-            <li key={one} className="border-current/30 max-sm:inline max-sm:not-last:after:content-['_/_'] sm:border-t-[1.5px] sm:py-2">
-              {one}
-            </li>
-          ))}
-        </ul>
+        <p className="mt-5 max-w-[34ch] text-xl leading-normal">{text}</p>
         {done.has(step) ? (
           <button
             type="button"
             onClick={onward}
-            className={`mt-5 min-h-12 cursor-pointer rounded-full px-5 font-bold transition-transform hover:scale-104 active:scale-95 ${step < 4 ? 'bg-moon text-plum' : 'bg-plum text-white'}`}>
+            className={`mt-7 min-h-12 cursor-pointer rounded-full px-5 font-bold transition-transform hover:scale-104 active:scale-95 ${step < 4 ? 'bg-moon text-plum' : 'bg-plum text-white'}`}>
             {next[step - 1]} <span aria-hidden="true">→</span>
           </button>
         ) : (
-          <p className={`mt-5 inline-flex min-h-12 items-center gap-2.5 rounded-full py-2 pr-5 pl-4 font-semibold ${dark ? 'bg-plum text-white' : 'bg-sun text-plum'}`}>
+          <p className={`mt-7 inline-flex min-h-12 items-center gap-2.5 rounded-full py-2 pr-5 pl-4 font-semibold ${dark ? 'bg-plum text-white' : 'bg-sun text-plum'}`}>
             <svg viewBox="0 0 24 24" className="nudge size-5 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10m0 0a1.5 1.5 0 0 1 3 0v1m0-.5a1.5 1.5 0 0 1 3 0V12a1.5 1.5 0 0 1 3 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L4.3 14.5a1.5 1.5 0 0 1 2.6-1.5L9 15" />
             </svg>

@@ -9,9 +9,7 @@ import { features } from '@/story/texts';
 const rules = [
   ['Your footage stays as you filmed it', 'An edit is a list of changes next to your video. Your original file is never altered.'],
   ['Every change has an off switch', 'You see what was changed and why, and you can turn any of it off or bring it back.'],
-  ['What you change by hand is yours', 'Your own edits are locked. A new round of automatic editing leaves them alone.'],
   ['You decide how much runs by itself', 'Do it all yourself, approve each step, or let it post on its own once you trust it.'],
-  ['No Clipnap logo on your videos', 'They are your videos. We put no mark on them.'],
 ];
 
 export default function Home() {
@@ -20,12 +18,6 @@ export default function Home() {
       <Header night />
       <main id="content">
         <Journey />
-
-        <div aria-hidden="true" className="overflow-hidden bg-sun py-5 text-plum sm:py-7">
-          <p className="slide display w-max text-[clamp(2.6rem,8vw,7.5rem)] whitespace-nowrap line-through decoration-raspberry decoration-[0.09em]">
-            um, uh, you know, like, so, basically, I mean, er, kind of, right?
-          </p>
-        </div>
 
         <section aria-labelledby="rules" className="gutter grid gap-x-[6vw] gap-y-10 py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:py-36">
           <div className="lg:sticky lg:top-16 lg:self-start">

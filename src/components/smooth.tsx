@@ -3,11 +3,14 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { useEffect } from 'react';
 
+/** The soft scrolling of this page, for whoever has to scroll it. Empty with "reduce motion". */
+export const scroller: { lenis?: Lenis } = {};
+
 /** Soft scrolling, and everything marked `data-look` learns where the pointer is (-1 to 1, as --x and --y). */
 export function Smooth() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const lenis = new Lenis({ autoRaf: true, anchors: true });
+    const lenis = (scroller.lenis = new Lenis({ autoRaf: true, anchors: true }));
     let frame = 0;
     const look = ({ clientX, clientY }: PointerEvent) => {
       frame ||= requestAnimationFrame(() => {
@@ -25,6 +28,7 @@ export function Smooth() {
     addEventListener('pointermove', look, { passive: true });
     return () => {
       lenis.destroy();
+      scroller.lenis = undefined;
       cancelAnimationFrame(frame);
       removeEventListener('pointermove', look);
     };

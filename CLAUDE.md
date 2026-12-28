@@ -26,13 +26,15 @@ The public site at clipnap.com. Next.js static export, Tailwind, Motion, Lenis. 
 
 ## The steps (`src/story/`, from a colleague's proposal of 2026-12-28)
 - One idea, picked in the first step, travels through all seven. `story.tsx` holds what the visitor chose, `texts.ts` every text and example, one file per step.
-- `journey.tsx`: on wide screens all steps share one stage. Scrolling moves one phone and one moon between places marked `data-dock` and `data-moon`, and each new colour grows out of the phone. In the calendar the phone becomes the planned video. On small screens, and with "reduce motion", the steps are stacked and each has its own phone.
+- `journey.tsx`: on wide screens all steps share one stage. Scrolling moves one phone and one moon between places marked `data-dock` and `data-moon`, and each new colour grows out of the phone. Steps without a `data-moon` leave the moon small in the corner. In the calendar the phone becomes the planned video. On small screens, and with "reduce motion", the steps are stacked and each has its own phone.
+- On the stage one scroll is exactly one step, however long or hard it is (`snap.ts` tells a new scroll from a trackpad's tail). Stacked steps are taller than a phone's screen, so they scroll freely.
+- Keep it calm, the owner asked for that on 2026-12-29: a step has a title, one short text, one hint and one thing to try. Details belong in the "All features" list.
 - What the phone shows is written inside its step with `<InPhone>`, which puts it on the travelling phone or in the step itself. Style the stage with the `wide:` variant.
 - Everything is an example and nothing leaves the page: the camera and microphone buttons never use the real ones. The note "The screens, trends and numbers are examples" stays.
 - Drawings from the app draft are files in `public/art/`.
 
 ## Movement (the owner asked for more of it on 2026-12-28; no sound)
-- `data-look` makes an element follow the pointer. Headings, lines and the word strip move with CSS scroll animations in `globals.css`; browsers without them show the finished state.
+- `data-look` makes an element follow the pointer. Headings and lines move with CSS scroll animations in `globals.css`; browsers without them show the finished state.
 - Opening: the raw clip plays for 2.8 seconds, then the filler words and pauses are struck out one by one and the gaps close at once. "Edit it for me" plays it again.
 - An endless animation has to be in the `data-away` list in `globals.css`, so it stops while its step is off screen.
 - Whatever can be dragged also works with the keyboard. With "reduce motion" on, nothing moves by itself.

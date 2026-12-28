@@ -1,54 +1,47 @@
 /** Everything the home page says and shows as an example. */
-export const hero = 'Clipnap follows what works in your topic, tells you what to post, edits your videos and photos and posts them. No footage? It draws the video for you. Coming soon for iPhone and Android.';
+export const hero = 'Clipnap tells you what to post, edits your videos and photos, and posts them for you. Coming soon for iPhone and Android.';
 
 export const steps = [
   {
     name: 'Ideas',
     title: 'It tells you what to post',
-    text: 'It follows what is rising in your topic and explains why. Then it turns that into six ideas a week, in your tone, each with a script.',
-    also: [ 'Type or say your own idea', 'Scripts with every shot written out', 'Trend radar for each network' ],
+    text: 'It follows what is rising in your topic and turns it into six ideas a week.',
     hint: 'Tap a trend on the moon'
   },
   {
     name: 'Film',
     title: 'You film, talk, or let it draw',
-    text: 'Read the script next to the lens. Or tell the story like a voice message. Or describe an idea and get an animated video, with no camera at all.',
-    also: [ 'Your own character in every video', 'You approve the drawings first', 'A bank of clips to reuse' ],
+    text: 'Read the script next to the lens, tell it like a voice message, or get an animated video with no camera at all.',
     hint: 'Press the red button'
   },
   {
     name: 'Edit',
     title: 'It makes the edit',
-    text: 'Videos and photos, for posts and stories. Edit on your own, with help, or let Clipnap do all of it.',
-    also: [ 'Three versions of every video', 'Say what to change in your own words', 'Captions and photos in your colors' ],
+    text: 'Videos and photos. Edit on your own, with help, or let Clipnap do all of it.',
     hint: 'Tap the pink words to cut them'
   },
   {
     name: 'Write',
     title: 'It writes the caption',
-    text: 'In your tone and the language you post in. Every network gets its own version. A risky claim is flagged before anyone sees it.',
-    also: [ 'Three cover images to pick from', 'Hashtags that fit the post', 'The first comment' ],
+    text: 'In your tone, with its own version for every network. Risky claims are flagged.',
     hint: 'Something is wrong here. Fix it'
   },
   {
     name: 'Schedule',
     title: 'It plans the week',
-    text: 'Reels, photos, carousels, stories and animated videos, each at the time that works best for you. It tells you when a day is empty.',
-    also: [ 'Move a post and the times follow', 'See how your profile will look', 'A weekly goal that fits your time' ],
+    text: 'Every post goes out at the time that works best for you.',
     hint: 'Drag your video to another day'
   },
   {
     name: 'Post',
     title: 'It posts, or asks first',
-    text: 'You choose how much runs by itself. Risky claims and paid partnerships always wait for you.',
-    also: [ 'Instagram, YouTube Shorts, TikTok and more', 'Post by hand in three taps', 'A comment gets an answer' ],
+    text: 'You choose how much runs by itself. Risky claims always wait for you.',
     hint: 'Press the button and watch'
   },
   {
     name: 'Learn',
     title: 'It tells you what worked',
-    text: 'One score, one short summary a week, and one thing to do next. That goes straight into next week’s ideas.',
-    also: [ 'Compared only with your own average', 'Which first lines work for you', 'What holds your profile back' ],
+    text: 'One score and one thing to do next. That goes straight into next week’s ideas.',
     hint: 'Drag along the curve'
   }
 ];
@@ -71,7 +64,6 @@ export const trends = [
 export const topics = [
   {
     name: 'Coffee',
-    tags: '#homecoffee #coffeetips',
     claim: 'It also cures headaches.',
     kind: 'a health claim',
     comment: 'GRIND',
@@ -99,7 +91,6 @@ export const topics = [
   },
   {
     name: 'Fitness',
-    tags: '#strengthtraining #formcheck',
     claim: 'You will lose 10 kilos in a week.',
     kind: 'a promise nobody can keep',
     comment: 'WARMUP',
@@ -127,7 +118,6 @@ export const topics = [
   },
   {
     name: 'Hair',
-    tags: '#hairtips #fringe',
     claim: 'It makes lost hair grow back.',
     kind: 'a health claim',
     comment: 'CLIP',
@@ -155,7 +145,6 @@ export const topics = [
   },
   {
     name: 'Repairs',
-    tags: '#diy #homerepair',
     claim: 'You will save 5,000 dollars a year.',
     kind: 'a promise about money',
     comment: 'TOOLS',

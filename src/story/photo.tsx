@@ -14,11 +14,11 @@ const fixes: { wrong: string; fix: string; said: string; look: Partial<Look>; ok
   { wrong: 'It needs a first line', fix: 'Add text', said: 'First line on.', look: { text: true }, ok: ({ text }) => text },
 ];
 
-const Shot = ({ look, thing, story, take }: { look: Look; thing: string; story: boolean; take?: () => void }) => (
+const Shot = ({ look, thing, take }: { look: Look; thing: string; take?: () => void }) => (
   <div
     className="absolute top-1/2 left-1/2 aspect-[9/16] w-full transition-[transform,filter] duration-350 ease-out"
     style={{
-      transform: `translate(-50%, ${story ? -50 : -53}%) rotate(${look.angle}deg) scale(1.22)`,
+      transform: `translate(-50%, -50%) rotate(${look.angle}deg) scale(1.22)`,
       filter: `brightness(${0.42 + look.light * 0.0078}) saturate(${0.65 + look.light * 0.0055})`,
     }}>
     <img src="/art/photo-room.svg" alt="" className="absolute inset-0 size-full" />
@@ -38,7 +38,6 @@ export function Photo() {
   const { about, idea, finish } = useStory();
   const [way, setWay] = useState(0);
   const [look, setLook] = useState(taken);
-  const [story, setStory] = useState(false);
   // Fixes made by "Do it for me" so far. After the last one the visitor can compare.
   const [auto, setAuto] = useState(-1);
   const [split, setSplit] = useState(78);
@@ -73,16 +72,15 @@ export function Photo() {
   return (
     <>
       <InPhone step={3} className="mx-auto h-[26rem] wide:h-[min(62svh,40vw)]">
-        <div className="grid size-full items-center bg-plum">
-          <div className={`relative w-full overflow-hidden transition-[height] duration-400 ease-out ${story ? 'h-full' : 'h-[70.3%]'}`}>
-            <Shot look={look} thing={about.name} story={story} take={compare ? undefined : () => setLook({ ...look, sock: false })} />
+        <div className="relative size-full overflow-hidden bg-plum">
+            <Shot look={look} thing={about.name} take={compare ? undefined : () => setLook({ ...look, sock: false })} />
             {compare && (
               <div aria-hidden="true" className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
-                <Shot look={taken} thing={about.name} story={story} />
+                <Shot look={taken} thing={about.name} />
               </div>
             )}
             <p
-              className={`pointer-events-none absolute inset-x-[7%] rounded-[3cqw] bg-plum px-[4cqw] py-[3cqw] font-display text-[7.4cqw] leading-[1.12] font-extrabold text-white transition-[translate,opacity,top] duration-400 ${story ? 'top-[11%]' : 'top-[6%]'} ${look.text ? '' : '-translate-y-6 opacity-0'}`}>
+              className={`pointer-events-none absolute inset-x-[7%] rounded-[3cqw] bg-plum px-[4cqw] py-[3cqw] font-display text-[7.4cqw] leading-[1.12] font-extrabold text-white top-[11%] transition-[translate,opacity] duration-400 ${look.text ? '' : '-translate-y-6 opacity-0'}`}>
               {idea.hook}
             </p>
             {compare && (
@@ -100,7 +98,6 @@ export function Photo() {
                 />
               </>
             )}
-          </div>
         </div>
       </InPhone>
       <div className="rounded-3xl bg-plum p-5 text-moon sm:p-6">
@@ -172,17 +169,6 @@ export function Photo() {
               )}
             </div>
           )}
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-violet pt-4">
-          <button type="button" className={tool} aria-pressed={!story} onClick={() => setStory(false)}>
-            Post
-          </button>
-          <button type="button" className={tool} aria-pressed={story} onClick={() => setStory(true)}>
-            Story
-          </button>
-          <p role="status" className="ml-1 font-bold text-blush">
-            {ready && (story ? 'Ready for your story' : 'Ready to post')}
-          </p>
         </div>
       </div>
     </>

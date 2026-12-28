@@ -28,10 +28,10 @@ export function useTalk() {
 }
 
 /** The words burned into the video, the one being said in yellow. */
-export const Caption = ({ said, at, small }: { said: Said[]; at: number; small?: boolean }) => (
+export const Caption = ({ said, at }: { said: Said[]; at: number }) => (
   <p
     aria-hidden="true"
-    className={`absolute inset-x-[4%] top-[61%] text-center font-display leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320] ${small ? 'text-[6.4cqw]' : 'text-[9.4cqw]'}`}>
+    className="absolute inset-x-[4%] top-[61%] text-center font-display text-[9.4cqw] leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320]">
     {caption(said, at).map((word, index, all) => (
       <span key={index} className={index === all.length - 1 ? 'text-sun' : ''}>
         {word}{' '}

@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { hour, speech } from './speech';
-import { Chips, InPhone, MoonDock, Step, useStill, useStory } from './story';
-import { Caption, Title } from './talk';
+import { Chips, InPhone, Step, useStill, useStory } from './story';
+import { Caption } from './talk';
 import { days } from './week';
 
 const levels = [
@@ -53,7 +53,6 @@ export function Post() {
   return (
     <Step step={6}>
       <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] wide:gap-[3.4vw]">
-        <MoonDock step={6} className="absolute -top-[9svh] -left-[1.5svh] w-[min(39svh,26vw)]" />
         <InPhone
           step={6}
           className="mx-auto h-[26rem] wide:h-[min(64svh,42vw)]"
@@ -89,7 +88,7 @@ export function Post() {
               back();
             }}
           />
-          <div className="mt-6 min-h-44" aria-live="polite">
+          <div className="mt-6 min-h-36" aria-live="polite">
             {posted ? (
               <>
                 <p className="display text-[clamp(1.9rem,3vw,3rem)]">It’s out</p>
@@ -117,12 +116,9 @@ export function Post() {
             className="min-h-12 cursor-pointer rounded-[13px] bg-plum px-5 font-bold text-white transition-transform hover:scale-104 hover:bg-violet active:scale-95">
             {posted ? 'Again' : button}
           </button>
-          <div className="mt-7 min-h-44 border-t-[1.5px] border-plum/30 pt-4" aria-live="polite">
-            <Title>Then someone comments</Title>
-            {talk === 0 ? (
-              <p className="mt-2 text-lg text-slate">Post it and see what happens.</p>
-            ) : (
-              <div className="mt-3 grid gap-2">
+          <div className="mt-7 wide:min-h-36" aria-live="polite">
+            {talk > 0 && (
+              <div className="grid gap-2">
                 <motion.p {...arrive} className={`${bubble} rounded-bl-sm bg-white font-bold`}>
                   {about.comment}
                 </motion.p>

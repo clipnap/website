@@ -1,11 +1,11 @@
 'use client';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { Photo } from './photo';
 import { lasts, speech } from './speech';
-import { Chips, InPhone, MoonDock, Step, useStill, useStory } from './story';
+import { Chips, InPhone, Step, useStill, useStory } from './story';
 import { Caption, useTalk } from './talk';
 
 export const tool =
@@ -16,7 +16,6 @@ export function Edit() {
   return (
     <Step step={3} hint={photo ? 'Tap the sock to take it out' : undefined}>
       <div className="relative grid gap-5">
-        <MoonDock step={3} className="absolute -top-[13svh] -right-[7vw] w-[min(50svh,30vw)]" />
         <Chips light label="What to edit" names={['Video', 'Photo']} at={photo} pick={setPhoto} />
         <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] wide:gap-[2.4vw]">{photo ? <Photo /> : <Video />}</div>
       </div>
@@ -28,8 +27,6 @@ function Video() {
   const { idea, finish } = useStory();
   const said = speech(`${idea.hook} ${idea.body}`);
   const [cut, setCut] = useState<ReadonlySet<number>>(new Set());
-  const [big, setBig] = useState(true);
-  const [zoom, setZoom] = useState(false);
   const { at, start, stop } = useTalk();
   const still = useStill();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -69,10 +66,8 @@ function Video() {
   return (
     <>
       <InPhone step={3} className="mx-auto h-[26rem] wide:h-[min(62svh,40vw)]">
-        <div className="size-full transition-transform duration-300 ease-out" style={{ transform: `scale(${zoom ? 1.35 : 1})`, transformOrigin: '51% 42%' }}>
-          <Speaker speaking={!!word && word.out !== 'pause'} asleep={word?.out === 'pause'} />
-        </div>
-        <Caption small={!big} said={playing ? left : left.filter(({ out }) => !out)} at={playing ? at : Math.min(2, left.length - 1)} />
+        <Speaker speaking={!!word && word.out !== 'pause'} asleep={word?.out === 'pause'} />
+        <Caption said={playing ? left : left.filter(({ out }) => !out)} at={playing ? at : Math.min(2, left.length - 1)} />
       </InPhone>
       <div className="rounded-3xl bg-plum p-5 text-moon sm:p-6">
         <p className="display flex items-baseline gap-3 text-[2.1rem] tabular-nums" aria-live="polite">
@@ -81,22 +76,6 @@ function Video() {
             {lasts(left)} s
           </motion.span>
         </p>
-        <div aria-hidden="true" className="mt-3 flex h-6 gap-[3px] overflow-hidden rounded-md">
-          <AnimatePresence initial={false}>
-            {kept.map((index) => (
-              <motion.i
-                key={index}
-                initial={{ flexGrow: 0, opacity: 0 }}
-                animate={{ flexGrow: said[index].seconds, opacity: 1 }}
-                exit={{ flexGrow: 0, opacity: 0 }}
-                transition={{ duration: still ? 0 : 0.3 }}
-                className={`basis-0 rounded-sm ${kept[at] === index ? 'bg-sun' : { filler: 'bg-blush', pause: 'silence text-[#7a5c86]', word: 'bg-violet' }[said[index].out ?? 'word']}`}
-              />
-            ))}
-            {/* What the cuts gave back. */}
-            <motion.i key="rest" className="basis-0" animate={{ flexGrow: Number(lasts(said)) - Number(lasts(left)) }} transition={{ duration: still ? 0 : 0.3 }} />
-          </AnimatePresence>
-        </div>
         <ul className="mt-4 flex flex-wrap gap-1.5">
           {said.map(({ text, out }, index) => (
             <li key={index}>
@@ -120,12 +99,6 @@ function Video() {
           </button>
           <button type="button" className={tool} disabled={!kept.length} onClick={() => (playing ? halt() : start(left))}>
             {playing ? 'Stop' : 'Play'}
-          </button>
-          <button type="button" className={tool} aria-pressed={big} onClick={() => setBig(!big)}>
-            Big captions
-          </button>
-          <button type="button" className={tool} aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
-            Zoom in
           </button>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { topics, trends } from './texts';
 
 /** The moon is the radar. A trend tapped on it falls into the phone as an idea. */
 export function Ideas() {
-  const { about, topic, trend, idea, take, pick, finish, goTo, wide } = useStory();
+  const { topic, trend, idea, take, pick, finish, goTo, wide } = useStory();
   const still = useStill();
   const tried = (nextTopic: number, nextTrend: number) => {
     pick(nextTopic, nextTrend);
@@ -20,7 +20,7 @@ export function Ideas() {
       initial={still ? false : { y: wide ? '-45%' : -90, scale: 0.5, rotate: -9, opacity: 0 }}
       animate={{ y: 0, scale: 1, rotate: 0, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 230, damping: 19 }}
-      className={wide ? 'mt-auto rounded-[6cqw] bg-white p-[7cqw] shadow-xl' : 'rounded-3xl bg-white p-6 text-plum'}>
+      className={wide ? 'my-auto rounded-[6cqw] bg-white p-[7cqw] shadow-xl' : 'rounded-3xl bg-white p-6 text-plum'}>
       <p className={`font-display leading-[1.08] font-extrabold tracking-tight text-balance ${wide ? 'text-[9.6cqw]' : 'text-[1.7rem]'}`}>
         {rising ? `“${idea.hook}”` : 'Skip this one.'}
       </p>
@@ -46,9 +46,6 @@ export function Ideas() {
           <Chips light label="Topic" names={topics.map(({ name }) => name)} at={topic} pick={(index) => tried(index, trend === 3 ? 0 : trend)} />
           <div data-look className="relative grid w-[min(100%,25rem)] place-items-center wide:w-auto">
             <MoonDock own step={1} className="relative w-full wide:w-[min(60svh,34vw)]" />
-            <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-full">
-              <i className="sweep absolute inset-0" />
-            </div>
             {trends.map(({ name, rising: up, x, y, size }, index) => (
               <button
                 key={name}
@@ -77,19 +74,6 @@ export function Ideas() {
             <InPhone step={1} className="h-[min(56svh,37vw)]">
               <div className="flex size-full flex-col bg-linear-to-b from-dusk to-violet p-[5cqw] pt-[9cqw]">
                 <p className="text-[6cqw] font-bold text-moon">Your next idea</p>
-                <div className="mt-[4cqw] grid gap-[2.5cqw]">
-                  {about.ideas.map(({ hook }, index) =>
-                    rising && index === trend ? null : (
-                      <button
-                        key={hook}
-                        type="button"
-                        onClick={() => tried(topic, index)}
-                        className="cursor-pointer truncate rounded-[3.5cqw] bg-moon/10 px-[4.5cqw] py-[3.2cqw] text-left text-[5cqw] leading-snug font-semibold text-moon/80 hover:bg-moon/20">
-                        {hook}
-                      </button>
-                    ),
-                  )}
-                </div>
                 {card}
               </div>
             </InPhone>

@@ -163,7 +163,7 @@ body {
   transition: transform 0.25s ease-out;
 }
 /* Nothing keeps moving where nobody sees it. */
-[data-away='true'] :is(.eyes ellipse, .star, .pulse, .mouth, .voice, .call, .nudge, .trend, .sweep) {
+[data-away='true'] :is(.eyes ellipse, .star, .pulse, .mouth, .voice, .call, .nudge, .trend) {
   animation: none !important;
 }
 .pulse {
@@ -189,11 +189,6 @@ body {
   transform: translate(calc(-50% + var(--x, 0) * var(--depth) * 1.3px), calc(-50% + var(--y, 0) * var(--depth) * 1.3px));
   transition-property: background, color, box-shadow, transform;
   animation: float 7s infinite ease-in-out;
-}
-.sweep {
-  background: conic-gradient(#d91f6370, #d91f6300 24%);
-  mask: radial-gradient(circle, #000 60%, transparent 71%);
-  animation: sweep 6s infinite linear;
 }
 .film-in {
   animation: film-in 1.8s ease-out both;
@@ -249,11 +244,6 @@ body {
 @keyframes float {
   50% {
     translate: 0 -7px;
-  }
-}
-@keyframes sweep {
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes film-in {
@@ -343,10 +333,6 @@ main:not(:has(.wide)) .rise::before {
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
     }
-    .slide {
-      animation: slide linear both;
-      animation-timeline: view();
-    }
     .roll {
       animation: roll linear both;
       animation-timeline: view();
@@ -377,14 +363,6 @@ main:not(:has(.wide)) .rise::before {
 @keyframes draw {
   from {
     transform: scaleX(0);
-  }
-}
-@keyframes slide {
-  from {
-    transform: translateX(4vw);
-  }
-  to {
-    transform: translateX(calc(-100% + 96vw));
   }
 }
 @keyframes roll {

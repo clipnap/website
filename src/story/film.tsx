@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { clock, speech, type Said } from './speech';
-import { Chips, InPhone, MoonDock, Step, useStory } from './story';
+import { Chips, InPhone, Step, useStory } from './story';
 import { Title, useTalk } from './talk';
 
 const ways = ['Film', 'Talk', 'Draw'];
@@ -20,7 +20,6 @@ export function Film() {
       <div className="grid gap-6">
         <Chips light label="Way to make a video" names={ways} at={way} pick={setWay} />
         <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] wide:gap-[3vw]">
-          <MoonDock step={2} className="absolute -top-[26svh] -right-[8vw] w-[min(37svh,24vw)]" />
           <Way said={said} />
         </div>
       </div>
@@ -79,7 +78,7 @@ function Camera({ said }: { said: Said[] }) {
           {recording ? 'Recording' : taken ? `Got it. ${slips.length - pauses} filler words and ${pauses === 1 ? '1 long pause' : `${pauses} long pauses`}.` : 'Go on, press it'}
         </Title>
         <p className="mt-2 max-w-[34ch] text-lg leading-normal">
-          {recording ? 'Look what slips out.' : taken ? 'Leave them. Clipnap cuts them next.' : 'Your real camera stays off. The person in the phone says your idea for you, with every “um”.'}
+          {recording ? 'Look what slips out.' : taken ? 'Leave them. Clipnap cuts them next.' : 'Your real camera stays off.'}
         </p>
         <ul className="mt-5 flex min-h-12 flex-wrap items-start gap-2.5">
           {slips.map(({ text, out }, index) => (
