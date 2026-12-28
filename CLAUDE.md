@@ -34,7 +34,7 @@ The public site at clipnap.com. Next.js static export, Tailwind, Motion, Lenis. 
 - Drawings from the app draft are files in `public/art/`.
 
 ## Movement (the owner asked for more of it on 2026-12-28; no sound)
-- `data-look` makes an element follow the pointer. Headings and lines move with CSS scroll animations in `globals.css`; browsers without them show the finished state.
+- `data-look` makes an element follow the pointer. Headings, lines and the yellow word strip (the owner likes it) move with CSS scroll animations in `globals.css`; browsers without them show the finished state.
 - Opening: the raw clip plays for 2.8 seconds, then the filler words and pauses are struck out one by one and the gaps close at once. "Edit it for me" plays it again.
 - An endless animation has to be in the `data-away` list in `globals.css`, so it stops while its step is off screen.
 - Whatever can be dragged also works with the keyboard. With "reduce motion" on, nothing moves by itself.

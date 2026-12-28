@@ -35,6 +35,12 @@ export default function Home() {
           </dl>
         </section>
 
+        <div aria-hidden="true" className="overflow-clip bg-sun py-5 text-plum sm:py-7">
+          <p className="slide display w-max text-[clamp(2.6rem,8vw,7.5rem)] whitespace-nowrap line-through decoration-raspberry decoration-[0.09em]">
+            um, uh, you know, like, so, basically, I mean, er, kind of, right?
+          </p>
+        </div>
+
         <section id="all" aria-labelledby="goals" className="gutter bg-plum py-24 text-moon lg:py-32">
           <h2 id="goals" className="text-xl font-semibold text-mist">
             What do you want off your plate?
@@ -61,7 +67,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="write" className="gutter relative isolate overflow-hidden bg-raspberry py-24 text-white lg:py-32">
+        <section aria-labelledby="write" className="gutter relative isolate overflow-clip bg-raspberry py-24 text-white lg:py-32">
           <Mark play="var(--color-plum)" className="roll absolute -right-[4vw] -bottom-[6vw] -z-10 w-[min(44vw,40rem)] text-white opacity-25 lg:opacity-100" />
           <h2 id="write" className="wipe display text-[clamp(2.3rem,5.2vw,5.5rem)]">
             Be the first to try it

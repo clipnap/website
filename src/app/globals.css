@@ -294,7 +294,7 @@ details[open] .deal {
   }
 }
 
-/* Tied to scrolling. Browsers without it simply show the finished state. */
+/* Tied to scrolling. Browsers without it simply show the finished state. A parent with `overflow: hidden` stops them; use `clip`. */
 /* Stacked steps rise over each other like the moon over the horizon. */
 main:not(:has(.wide)) .rise {
   background: linear-gradient(var(--was) 40vw, var(--is) 40vw);
@@ -333,6 +333,10 @@ main:not(:has(.wide)) .rise::before {
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
     }
+    .slide {
+      animation: slide linear both;
+      animation-timeline: view();
+    }
     .roll {
       animation: roll linear both;
       animation-timeline: view();
@@ -363,6 +367,14 @@ main:not(:has(.wide)) .rise::before {
 @keyframes draw {
   from {
     transform: scaleX(0);
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(4vw);
+  }
+  to {
+    transform: translateX(calc(-100% + 96vw));
   }
 }
 @keyframes roll {
