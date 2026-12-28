@@ -2,11 +2,11 @@
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { length, pieces, seconds, tokens, written, type Edit, type Piece } from '@/demo/edit';
+import { length, pieces, seconds, tokens, written, type Piece } from '@/demo/edit';
 import { Moon } from '@/components/moon';
 import { Speaker } from '@/components/speaker';
 
-const raw = pieces(tokens, { pauses: false, fillers: false, byHand: [] });
+const raw = pieces(tokens, { pauses: false, fillers: false });
 const rawText = written(tokens, raw);
 const rawLength = length(raw);
 
@@ -37,11 +37,10 @@ function captionOf(left: Piece[], words: Map<number, string>, current: number) {
 const place = 'col-start-1 row-start-1 self-center';
 const about = 'mt-7 max-w-[46ch] text-lg leading-normal text-mist';
 const intro =
-  'Clipnap is the app for people who make their own videos. It does the editing, the captions and the posting. Tap a word above to cut it. Coming soon for iPhone and Android.';
+  'Clipnap is the app for people who make their own videos. It does the editing, the captions and the posting. Coming soon for iPhone and Android.';
 
 export function Demo() {
   const [tools, setTools] = useState(off);
-  const [byHand, setByHand] = useState<number[]>([]);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(raw[0].id);
   const [mouth, setMouth] = useState(0);
@@ -51,10 +50,10 @@ export function Demo() {
   const range = useRef<HTMLInputElement>(null);
 
   const { pauses, fillers } = tools;
-  const left = useMemo(() => pieces(tokens, { pauses, fillers, byHand } satisfies Edit), [pauses, fillers, byHand]);
+  const left = useMemo(() => pieces(tokens, { pauses, fillers }), [pauses, fillers]);
   const words = useMemo(() => written(tokens, left), [left]);
   const total = length(left);
-  const edited = Object.values(tools).some(Boolean) || byHand.length > 0;
+  const edited = Object.values(tools).some(Boolean);
 
   const show = (ms: number) => {
     time.current = ms;
@@ -95,7 +94,6 @@ export function Demo() {
   const apply = (next: Tools) => {
     time.current = 0;
     setTools(next);
-    setByHand([]);
   };
   const byUser = (change: () => void) => () => {
     touched.current = true;
@@ -117,8 +115,8 @@ export function Demo() {
             <p className={about}>{intro}</p>
           </div>
           <div className={place}>
-            <div role="group" aria-label="The words of the clip. Press one to cut it.">
-              <Line left={left} words={words} current={current} cut={(id) => byUser(() => setByHand([...byHand, id]))()} />
+            <div aria-hidden="true">
+              <Line left={left} words={words} current={current} />
             </div>
             <motion.p layout="position" className={about}>
               {intro}
@@ -220,13 +218,11 @@ function Line({
   left,
   words,
   current,
-  cut,
   hidden,
 }: {
   left: Piece[];
   words: Map<number, string>;
   current?: number;
-  cut?: (id: number) => void;
   hidden?: boolean;
 }) {
   const items = left.map(({ id, kind, ms }) => {
@@ -246,18 +242,15 @@ function Line({
         </span>
       );
     return (
-      <motion.button
+      <motion.span
         key={id}
         layout="position"
-        exit={{ opacity: 0, scaleX: 0.1, pointerEvents: 'none', transition: { duration: 0.2 } }}
+        exit={{ opacity: 0, scaleX: 0.1, transition: { duration: 0.2 } }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        type="button"
-        aria-label={kind === 'pause' ? `Cut the ${seconds(ms)} second pause` : `Cut “${words.get(id)}”`}
-        onClick={() => cut!(id)}
-        className={`${look} cursor-pointer hover:text-raspberry hover:line-through`}>
+        className={look}>
         {inside}
-      </motion.button>
+      </motion.span>
     );
   });
   return (

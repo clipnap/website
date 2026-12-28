@@ -18,7 +18,7 @@ The public site at clipnap.com. Next.js static export, Tailwind, Motion, Lenis. 
 - Simple English, short sentences, "you".
 
 ## Design
-- Idea: the site is an edit. The headline is a transcript you can cut, scrolling the second section scrubs a timeline, night (the moon, which is also the C and the logo) turns into day.
+- Idea: the site is an edit. The headline is a transcript that gets cut (its words are not clickable, the owner found that confusing), scrolling the second section scrubs a timeline, night (the moon, which is also the C and the logo) turns into day.
 - Colours: plum `#1B1320` (night, text), white, raspberry `#D91F63` for the main button, the playhead and one full band. Pink `#F0A3BD` and yellow `#F0B93A` only inside the drawings.
 - Type: Archivo, stretched wide and heavy, for headings. Figtree, the app's font, for everything else. Never Inter or Roboto.
 - No stock icons, no three-column feature cards with checkmarks, no small capital labels above headings.

@@ -20,7 +20,7 @@ export const tokens: Token[] = [
   { text: 'it.', kind: 'word', ms: 380 },
 ];
 
-export type Edit = { pauses: boolean; fillers: boolean; byHand: number[] };
+export type Edit = { pauses: boolean; fillers: boolean };
 
 export type Piece = Token & { id: number; from: number; to: number; take: number };
 
@@ -28,7 +28,6 @@ export type Piece = Token & { id: number; from: number; to: number; take: number
 export function pieces(all: Token[], edit: Edit): Piece[] {
   const left: Piece[] = [];
   all.forEach((token, id) => {
-    if (edit.byHand.includes(id)) return;
     if (token.kind === 'pause' && edit.pauses) return;
     if (token.kind === 'filler' && edit.fillers) return;
     const before = left.at(-1);
