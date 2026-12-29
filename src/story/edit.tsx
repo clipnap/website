@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Speaker } from '@/components/speaker';
 import { Photo } from './photo';
 import { lasts, speech } from './speech';
-import { Chips, InPhone, sheet, Step, useStill, useStory } from './story';
+import { Chips, InPhone, Step, useStill, useStory } from './story';
 import { Caption, useTalk } from './talk';
 
 export const tool =
@@ -16,7 +16,7 @@ export function Edit() {
   return (
     <Step step={3} hint={photo ? 'Tap the sock to take it out' : undefined}>
       <div className="relative grid gap-5 feed:contents">
-        <Chips bar light label="What to edit" names={['Video', 'Photo']} at={photo} pick={setPhoto} />
+        <Chips light label="What to edit" names={['Video', 'Photo']} at={photo} pick={setPhoto} />
         <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:contents wide:gap-[2.4vw]">{photo ? <Photo /> : <Video />}</div>
       </div>
     </Step>
@@ -65,11 +65,11 @@ function Video() {
 
   return (
     <>
-      <InPhone step={3} className="mx-auto h-[26rem] feed:[--sit:6.5rem] wide:h-[min(62svh,40vw)]">
+      <InPhone step={3} className="mx-auto h-[26rem] wide:h-[min(62svh,40vw)]">
         <Speaker speaking={!!word && word.out !== 'pause'} asleep={word?.out === 'pause'} />
         <Caption said={playing ? left : left.filter(({ out }) => !out)} at={playing ? at : Math.min(2, left.length - 1)} />
       </InPhone>
-      <div className={`rounded-3xl bg-plum p-5 text-moon sm:p-6 ${sheet} feed:mt-auto feed:grid feed:grid-cols-[1fr_auto] feed:items-center`}>
+      <div className="rounded-3xl bg-plum p-5 text-moon feed:grid feed:grid-cols-[1fr_auto] feed:items-center feed:p-4 sm:p-6">
         <p className="display flex items-baseline gap-3 text-[2.1rem] tabular-nums feed:gap-2 feed:text-[1.6rem]" aria-live="polite">
           {cut.size > 0 && <s className="text-[0.7em] text-mist decoration-raspberry decoration-3">{lasts(said)} s</s>}
           <motion.span key={lasts(left)} initial={still ? false : { y: -10, opacity: 0.4 }} animate={{ y: 0, opacity: 1 }}>
@@ -84,7 +84,7 @@ function Video() {
                 aria-pressed={cut.has(index)}
                 aria-label={`${out === 'pause' ? `Pause of ${text}` : text}, cut`}
                 onClick={() => toggle(index)}
-                className={`relative min-h-9 cursor-pointer rounded-lg px-2 text-[1.0625rem] feed:min-h-8.5 feed:px-1.5 font-semibold transition-[background,color,box-shadow,transform] duration-200 active:scale-90 ${
+                className={`relative min-h-9 cursor-pointer rounded-lg px-2 text-[1.0625rem] feed:text-base font-semibold transition-[background,color,box-shadow,transform] duration-200 active:scale-90 ${
                   cut.has(index) ? 'text-mist/80' : out === 'filler' ? 'bg-blush text-plum hover:bg-pink' : out === 'pause' ? 'bg-violet text-blush' : 'bg-dusk hover:bg-violet'
                 } ${kept[at] === index ? 'shadow-[0_0_0_2.5px_var(--color-sun)]' : ''}`}>
                 {text}
@@ -94,10 +94,10 @@ function Video() {
           ))}
         </ul>
         <div className="mt-5 flex flex-wrap gap-2 feed:mt-0">
-          <button type="button" className="button min-h-11! feed:px-3.5!" onClick={auto}>
+          <button type="button" className="button min-h-11! feed:px-3.5" onClick={auto}>
             {waste.length ? 'Cut it for me' : 'Put it all back'}
           </button>
-          <button type="button" className={tool} disabled={!kept.length} onClick={() => (playing ? halt() : start(left))}>
+          <button type="button" className={`${tool} feed:hidden`} disabled={!kept.length} onClick={() => (playing ? halt() : start(left))}>
             {playing ? 'Stop' : 'Play'}
           </button>
         </div>

@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { length, pieces, seconds, tokens, written, type Piece } from '@/demo/edit';
 import { Speaker } from '@/components/speaker';
-import { InPhone, MoonDock } from '@/story/story';
+import { feed } from '@/components/smooth';
+import { InPhone, MoonDock, useMedia } from '@/story/story';
 import { hero } from '@/story/texts';
 
 const raw = pieces(tokens, { pauses: false, fillers: false });
@@ -16,6 +17,7 @@ const off: Tools = { pauses: false, fillers: false, captions: false, zoom: false
 const on: Tools = { pauses: true, fillers: true, captions: true, zoom: true };
 // Everything the edit takes out, in the order it goes.
 const cuts = tokens.flatMap(({ kind }, id) => (kind === 'word' ? [] : [id]));
+const along = (ms: number) => `translateX(${(ms / rawLength) * 100}%)`;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Up to three words on screen at once, never across a silence or a full stop. */
 function captionOf(left: Piece[], words: Map<number, string>, current: number) {
@@ -32,7 +34,7 @@ function captionOf(left: Piece[], words: Map<number, string>, current: number) {
 }
 
 const place = 'col-start-1 row-start-1 self-center';
-const about = 'mt-7 max-w-[46ch] wide:mt-[3svh] text-lg leading-normal text-mist feed:mt-2 feed:text-base short:text-[0.9375rem] short:leading-snug feed:text-moon';
+const about = 'mt-7 max-w-[46ch] wide:mt-[3svh] text-lg leading-normal text-mist feed:mt-3 feed:text-[1.0625rem] feed:leading-snug';
 
 export function Demo({ away }: { away: boolean }) {
   const [tools, setTools] = useState(off);
@@ -46,6 +48,9 @@ export function Demo({ away }: { away: boolean }) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const head = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
+  // Phones let CSS move the mouth, which saves drawing everything again many times a second.
+  const light = useMedia(feed);
+  const spoken = useRef(-1);
 
   const { pauses, fillers } = tools;
   const left = useMemo(() => pieces(tokens, { pauses, fillers }, mark), [pauses, fillers, mark]);
@@ -55,18 +60,39 @@ export function Demo({ away }: { away: boolean }) {
 
   const show = (ms: number) => {
     time.current = ms;
-    head.current!.style.left = `${(ms / rawLength) * 100}%`;
-    range.current!.value = String(ms);
+    head.current!.style.transform = along(ms);
     const piece = left.find(({ to }) => ms < to) ?? left.at(-1);
     if (!piece) return;
+    // The slider is invisible, so once per word is enough.
+    if (piece.id !== spoken.current) range.current!.value = String(ms);
+    spoken.current = piece.id;
     setCurrent(piece.id);
-    setMouth(piece.kind === 'pause' ? 0 : Math.round((0.35 + 0.65 * Math.abs(Math.sin((ms - piece.from) / 75))) * 4) / 4);
+    if (!light) setMouth(piece.kind === 'pause' ? 0 : Math.round((0.35 + 0.65 * Math.abs(Math.sin((ms - piece.from) / 75))) * 4) / 4);
   };
 
   useEffect(() => {
     if (cutting) time.current = left.find(({ id }) => id === mark)!.from;
     show(Math.min(time.current, total));
     if (!playing || total === 0 || away) return;
+    if (light) {
+      // From word to word. The graphics chip moves the playhead in between, so the phone has nothing to calculate.
+      let run: Animation;
+      let from = time.current;
+      const say = () => {
+        show(from);
+        const { to } = left.find((piece) => from < piece.to)!;
+        run = head.current!.animate({ transform: [along(from), along(to)] }, to - from);
+        run.onfinish = () => {
+          from = to >= total ? 0 : to;
+          say();
+        };
+      };
+      say();
+      return () => {
+        time.current = Math.min(from + Number(run.currentTime ?? 0), total - 1);
+        run.cancel();
+      };
+    }
     let frame = 0;
     let before = performance.now();
     const step = (now: number) => {
@@ -77,7 +103,7 @@ export function Demo({ away }: { away: boolean }) {
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [playing, left, away]);
+  }, [playing, left, away, light]);
 
   const apply = (next: Tools) => {
     time.current = 0;
@@ -129,10 +155,8 @@ export function Demo({ away }: { away: boolean }) {
 
   return (
     <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
-      <i aria-hidden="true" className="absolute inset-x-0 top-0 -z-5 hidden h-28 bg-linear-to-b from-plum/75 to-transparent feed:block" />
-      <i aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-5 hidden h-[70%] bg-linear-to-t from-plum from-70% to-transparent feed:block" />
-      <div className="gutter grid gap-x-10 gap-y-10 text-moon lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] feed:contents">
-        <div className="grid feed:mt-auto">
+      <div className="gutter grid gap-x-10 gap-y-10 text-moon feed:gap-y-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div className="grid">
           <h1 className="sr-only">You film. Clipnap cuts it, captions it and posts it.</h1>
           <div aria-hidden="true" className={`${place} invisible`}>
             {/* The longest version, invisible, keeps the page from jumping when words disappear. */}
@@ -144,23 +168,23 @@ export function Demo({ away }: { away: boolean }) {
               {/* The headline stands still while words are struck out, then closes all the gaps at once. */}
               {cutting ? <Line left={raw} words={rawText} mark={mark} /> : <Line left={left} words={words} current={current} />}
             </div>
-            <motion.p layout="position" className={about}>
+            <motion.p layout="position" layoutDependency={left} className={about}>
               {hero}
             </motion.p>
           </div>
         </div>
 
-        <div className="relative mx-auto grid w-full max-w-[34rem] place-items-center feed:contents">
+        <div className="relative mx-auto grid w-full max-w-[34rem] place-items-center">
           <MoonDock own step={0} className="relative col-start-1 row-start-1 w-[min(112%,92vw,50svh)] place-self-center lg:w-[min(112%,66svh,100svh-17.5rem)] wide:-my-[8svh] feed:hidden" />
-          <InPhone step={0} className="relative col-start-1 row-start-1 h-[clamp(17rem,44svh,34rem)] feed:[--sit:auto] feed:top-[-27vw]! lg:h-[clamp(17rem,100svh-20.5rem,34rem)]">
+          <InPhone step={0} className="relative col-start-1 row-start-1 h-[clamp(17rem,44svh,34rem)] feed:h-[clamp(14rem,100svh-31.5rem,22rem)]! lg:h-[clamp(17rem,100svh-20.5rem,34rem)]">
             <div onClick={byUser(() => setPlaying(!playing))} className="size-full cursor-pointer">
               <div className="size-full" style={{ transform: `scale(${scale})`, transformOrigin: '51% 42%' }}>
-                <Speaker talking={mouth} asleep={piece?.kind === 'pause'} />
+                <Speaker talking={mouth} speaking={light && playing && piece?.kind !== 'pause'} asleep={piece?.kind === 'pause'} />
               </div>
               {caption.length > 0 && (
                 <p
                   aria-hidden="true"
-                  className="absolute inset-x-[4%] top-[63%] feed:top-[51%] text-center font-display text-[9cqw] leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320]">
+                  className="absolute inset-x-[4%] top-[63%] feed:top-auto feed:bottom-[7%] text-center font-display text-[9cqw] leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320]">
                   {caption.map((id) => (
                     <span key={id} className={id === current ? 'text-sun' : ''}>
                       {words.get(id)}{' '}
@@ -173,7 +197,7 @@ export function Demo({ away }: { away: boolean }) {
         </div>
       </div>
 
-      <div className="gutter mt-10 pb-10 text-moon feed:mt-4 short:mt-2.5 feed:px-0 feed:pb-0 wide:mt-[4svh] wide:pb-[3svh]">
+      <div className="gutter mt-10 pb-10 text-moon feed:mt-4 feed:pb-12 wide:mt-[4svh] wide:pb-[3svh]">
         <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3 feed:flex-nowrap feed:gap-x-3">
           <button
             type="button"
@@ -184,7 +208,7 @@ export function Demo({ away }: { away: boolean }) {
               {playing ? <path d="M6 5h4v14H6zM14 5h4v14h-4z" /> : <path d="M8 4.5v15l12-7.5z" />}
             </svg>
           </button>
-          <button type="button" className="button feed:flex-none feed:px-4!" onClick={byUser(() => (edited ? apply(off) : edit()))}>
+          <button type="button" className="button feed:flex-none feed:px-4" onClick={byUser(() => (edited ? apply(off) : edit()))}>
             {edited ? 'Show the raw clip' : 'Edit it for me'}
           </button>
           <p className="text-lg font-bold tabular-nums feed:text-[0.9375rem] feed:leading-tight" aria-live={cutting ? 'off' : 'polite'}>
@@ -194,14 +218,15 @@ export function Demo({ away }: { away: boolean }) {
           </p>
         </div>
 
-        <div className="relative h-20 rounded-xl feed:h-14 short:h-11 wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
+        <div className="relative h-20 rounded-xl feed:h-14 wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
           <div aria-hidden="true" className="flex h-full">
             {tokens.map(({ kind, ms }, id) => (
-              <Segment key={id} id={id} kind={kind} marked={id === mark} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
+              <Segment key={id} id={id} kind={kind} ms={ms} marked={id === mark} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
             ))}
           </div>
-          <div ref={head} aria-hidden="true" className={`pointer-events-none absolute -inset-y-2 left-0 w-[3px] rounded-full bg-raspberry ${cutting ? 'transition-[left] duration-200' : ''}`}>
-            <div className="absolute -top-1 left-1/2 size-4 -translate-x-1/2 rounded-full bg-raspberry" />
+          <div ref={head} aria-hidden="true" className={`pointer-events-none absolute inset-x-0 -inset-y-2 will-change-transform ${cutting ? 'transition-transform duration-200' : ''}`}>
+            <div className="h-full w-[3px] rounded-full bg-raspberry" />
+            <div className="absolute -top-1 left-[1.5px] size-4 -translate-x-1/2 rounded-full bg-raspberry" />
           </div>
           <input
             ref={range}
@@ -221,12 +246,6 @@ export function Demo({ away }: { away: boolean }) {
             className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
           />
         </div>
-        <p className="hidden items-center justify-center gap-1.5 py-3 short:py-2 font-semibold text-mist feed:flex">
-          <svg viewBox="0 0 24 24" className="nudge size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M6 14l6-6 6 6" />
-          </svg>
-          Swipe up
-        </p>
       </div>
     </MotionConfig>
   );
@@ -265,6 +284,7 @@ function Line({
       <motion.span
         key={id}
         layout="position"
+        layoutDependency={left}
         exit={{ opacity: 0, y: '0.7em', rotate: 7, transition: { duration: 0.3, ease: 'easeIn' } }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -275,7 +295,7 @@ function Line({
     );
   });
   return (
-    <div className="display relative flex flex-wrap gap-x-[0.24em] text-[clamp(2.15rem,min(4.75vw,8.6svh),5.2rem)] feed:text-[min(8.2vw,2.15rem)] short:text-[min(7vw,1.55rem)]">
+    <div className="display relative flex flex-wrap gap-x-[0.24em] text-[clamp(2.15rem,min(4.75vw,8.6svh),5.2rem)] feed:text-[min(8.3vw,2.15rem)]">
       {hidden ? items : <AnimatePresence initial={false} mode="popLayout">{items}</AnimatePresence>}
     </div>
   );
@@ -284,7 +304,7 @@ function Line({
 const bars = Array.from({ length: 26 }, (_, i) => i);
 const wave = (id: number, bar: number) => 0.25 + 0.75 * Math.abs(Math.sin(id * 7.3 + bar * 1.9) * Math.cos(id + bar * 0.63));
 
-const Segment = ({ id, kind, width, marked }: { id: number; kind: string; width: number; marked: boolean }) => (
+const Segment = ({ id, kind, ms, width, marked }: { id: number; kind: string; ms: number; width: number; marked: boolean }) => (
   <div
     className="h-full overflow-hidden px-px transition-[width,padding] duration-500 ease-out"
     style={{ width: `${width}%`, paddingInline: width ? undefined : 0 }}>
@@ -293,7 +313,8 @@ const Segment = ({ id, kind, width, marked }: { id: number; kind: string; width:
         marked ? 'bg-raspberry text-white' : kind === 'pause' ? 'silence text-[#4d3c58]' : kind === 'filler' ? 'bg-violet text-blush' : 'bg-[#3a2a44] text-moon'
       }`}>
       {kind !== 'pause' &&
-        bars.map((bar) => (
+        // More would not fit, not even on a very wide screen.
+        bars.slice(0, Math.ceil(ms / 25)).map((bar) => (
           <i key={bar} className="w-[3px] flex-none rounded-full bg-current" style={{ height: `${Math.round(wave(id, bar) * 78)}%` }} />
         ))}
     </div>

@@ -31,7 +31,7 @@ export function useTalk() {
 export const Caption = ({ said, at }: { said: Said[]; at: number }) => (
   <p
     aria-hidden="true"
-    className="absolute inset-x-[4%] top-[61%] text-center feed:top-[55%] font-display text-[9.4cqw] leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320]">
+    className="absolute inset-x-[4%] top-[61%] feed:top-auto feed:bottom-[7%] text-center font-display text-[9.4cqw] leading-[1.12] font-black text-white [paint-order:stroke] [word-spacing:0.12em] [-webkit-text-stroke:0.17em_#1b1320]">
     {caption(said, at).map((word, index, all) => (
       <span key={index} className={index === all.length - 1 ? 'text-sun' : ''}>
         {word}{' '}
@@ -41,5 +41,5 @@ export const Caption = ({ said, at }: { said: Said[]; at: number }) => (
 );
 
 export const Title = ({ children }: { children: React.ReactNode }) => (
-  <h3 className="font-display text-[1.6rem] leading-[1.1] feed:text-[1.25rem] font-extrabold tracking-tight text-balance">{children}</h3>
+  <h3 className="font-display text-[1.6rem] leading-[1.1] feed:text-[1.35rem] font-extrabold tracking-tight text-balance">{children}</h3>
 );

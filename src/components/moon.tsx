@@ -2,6 +2,8 @@
 import type { MotionValue } from 'motion/react';
 import { useEffect, useRef } from 'react';
 
+import { feed } from './smooth';
+
 const vertex = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
 
 // One lit sphere with craters. The light sits to the left and slightly behind, so the lit part is the letter C.
@@ -31,6 +33,8 @@ export function Moon({ className, phase, turn }: { className?: string; phase?: M
 
   useEffect(() => {
     const canvas = ref.current!;
+    // Not drawn on this screen, so do not start the graphics chip for it.
+    if (!canvas.clientWidth) return;
     const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false });
     if (!gl) return;
     const program = gl.createProgram();
@@ -52,7 +56,8 @@ export function Moon({ className, phase, turn }: { className?: string; phase?: M
     const px = gl.getUniformLocation(program, 'px');
     const spin = gl.getUniformLocation(program, 'spin');
 
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Phones draw it once: redrawing it during every scroll is too much for them.
+    const still = matchMedia(`(prefers-reduced-motion: reduce), ${feed}`).matches;
     const goal = { x: 0, y: 0, full: 0, turn: 0, tip: 0 };
     const now = { ...goal };
     let frame = 0;

@@ -3,8 +3,8 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { useEffect } from 'react';
 
-/** Phones, where every step fills the screen. The same query as `feed` in globals.css. */
-export const feed = '(max-width: 639px) and (min-height: 540px) and (orientation: portrait)';
+/** Phones. The same query as `feed` in globals.css. */
+export const feed = '(max-width: 639px)';
 
 /** The soft scrolling of this page, for whoever has to scroll it. Empty with "reduce motion". */
 export const scroller: { lenis?: Lenis } = {};

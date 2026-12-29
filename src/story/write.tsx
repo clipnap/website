@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { speech } from './speech';
-import { Chips, InPhone, sheet, Step, useStill, useStory } from './story';
+import { Chips, InPhone, Step, useStill, useStory } from './story';
 import { Caption } from './talk';
 
 const networks = ['Instagram', 'LinkedIn', 'Threads', 'YouTube Shorts', 'TikTok'];
@@ -45,9 +45,8 @@ export function Write() {
           <Speaker talking={0.3} />
           <Caption said={speech(idea.hook).filter(({ out }) => !out)} at={2} />
         </InPhone>
-        <div ref={paper} className={`relative rounded-3xl bg-white p-5 shadow-[0_30px_50px_-30px_#4a2447] sm:p-7 ${sheet} feed:mt-auto feed:flex feed:flex-col feed:pb-0!`}>
+        <div ref={paper} className="relative rounded-3xl bg-white p-5 shadow-[0_30px_50px_-30px_#4a2447] feed:overflow-clip feed:shadow-none sm:p-7">
           <Chips
-            bar
             label="Network"
             names={networks}
             at={network}
@@ -56,7 +55,7 @@ export function Write() {
               setTyped(0);
             }}
           />
-          <div className="mt-5 min-h-32 text-xl leading-relaxed feed:mt-0 feed:text-lg">
+          <div className="mt-5 min-h-32 text-xl leading-relaxed feed:mt-4 feed:text-lg feed:leading-normal">
             <p className="sr-only">
               {text} {risky && about.claim}
             </p>
@@ -74,7 +73,7 @@ export function Write() {
               )}
             </p>
           </div>
-          <div role="status" className="mt-5 flex min-h-20 feed:mt-2 feed:p-3 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl bg-petal p-4 leading-snug">
+          <div role="status" className="mt-5 flex min-h-20 feed:mt-3 feed:p-3 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl bg-petal p-4 leading-snug">
             {network ? (
               <p>{notes[network]}.</p>
             ) : fixed ? (

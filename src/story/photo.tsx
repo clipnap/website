@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { tool } from './edit';
-import { Chips, InPhone, sheet, useStill, useStory } from './story';
+import { Chips, InPhone, useStill, useStory } from './story';
 import { Title } from './talk';
 
 type Look = { light: number; angle: number; sock: boolean; text: boolean };
@@ -16,7 +16,7 @@ const fixes: { wrong: string; fix: string; said: string; look: Partial<Look>; ok
 
 const Shot = ({ look, thing, take }: { look: Look; thing: string; take?: () => void }) => (
   <div
-    className="absolute top-1/2 left-1/2 aspect-[9/16] w-full transition-[transform,filter] duration-350 ease-out"
+    className="absolute top-1/2 left-1/2 feed:top-[19%] aspect-[9/16] w-full transition-[transform,filter] duration-350 ease-out"
     style={{
       transform: `translate(-50%, -50%) rotate(${look.angle}deg) scale(1.22)`,
       filter: `brightness(${0.42 + look.light * 0.0078}) saturate(${0.65 + look.light * 0.0055})`,
@@ -71,7 +71,7 @@ export function Photo() {
 
   return (
     <>
-      <InPhone step={3} className="mx-auto h-[26rem] feed:[--sit:11.5rem] wide:h-[min(62svh,40vw)]">
+      <InPhone step={3} className="mx-auto h-[26rem] feed:min-h-68! wide:h-[min(62svh,40vw)]">
         <div className="relative size-full overflow-hidden bg-plum">
             <Shot look={look} thing={about.name} take={compare ? undefined : () => setLook({ ...look, sock: false })} />
             {compare && (
@@ -80,13 +80,13 @@ export function Photo() {
               </div>
             )}
             <p
-              className={`pointer-events-none absolute inset-x-[7%] rounded-[3cqw] bg-plum px-[4cqw] py-[3cqw] font-display text-[7.4cqw] leading-[1.12] font-extrabold text-white top-[11%] feed:top-[52%] transition-[translate,opacity] duration-400 ${look.text ? '' : '-translate-y-6 opacity-0'}`}>
+              className={`pointer-events-none absolute inset-x-[7%] rounded-[3cqw] bg-plum px-[4cqw] py-[3cqw] font-display text-[7.4cqw] leading-[1.12] font-extrabold text-white top-[11%] feed:top-[6%] transition-[translate,opacity] duration-400 ${look.text ? '' : '-translate-y-6 opacity-0'}`}>
               {idea.hook}
             </p>
             {compare && (
               <>
                 <i aria-hidden="true" className="absolute inset-y-0 w-[3px] -translate-x-1/2 bg-white" style={{ left: `${split}%` }}>
-                  <b className="absolute top-1/2 left-1/2 feed:top-3/4 grid size-[14cqw] -translate-1/2 place-items-center rounded-full bg-white text-[8cqw] text-plum not-italic">↔</b>
+                  <b className="absolute top-1/2 left-1/2 grid size-[14cqw] -translate-1/2 place-items-center rounded-full bg-white text-[8cqw] text-plum not-italic">↔</b>
                 </i>
                 <input
                   type="range"
@@ -100,9 +100,9 @@ export function Photo() {
             )}
         </div>
       </InPhone>
-      <div className={`rounded-3xl bg-plum p-5 text-moon sm:p-6 ${sheet} feed:mt-auto`}>
+      <div className="overflow-clip rounded-3xl bg-plum p-5 text-moon sm:p-6">
         <Chips light label="How to edit the photo" names={['On your own', 'With help', 'Do it for me']} at={way} pick={reset} />
-        <div className="mt-5 min-h-56 feed:mt-3 feed:min-h-34">
+        <div className="mt-5 min-h-56 feed:mt-4 feed:min-h-34">
           {way === 0 && (
             <div className="grid gap-4 font-semibold feed:grid-cols-2 feed:gap-x-5 feed:gap-y-3">
               <label className="grid gap-1">

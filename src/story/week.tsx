@@ -65,11 +65,11 @@ export function Week() {
 
   return (
     <Step step={5}>
-      <div className="relative feed:mt-4 feed:flex feed:min-h-0 feed:flex-1 feed:flex-col feed:pb-5">
+      <div className="relative feed:flex feed:flex-1 feed:flex-col">
         <Screen step={5}>
           <Speaker talking={0.3} />
         </Screen>
-        <div ref={week} className="relative grid h-[min(30rem,58svh)] min-h-88 grid-cols-7 feed:h-auto feed:min-h-0 feed:flex-1 overflow-hidden rounded-3xl bg-white shadow-[0_40px_60px_-40px_#4a2447]">
+        <div ref={week} className="relative grid h-[min(30rem,58svh)] min-h-88 grid-cols-7 feed:h-auto feed:min-h-84 feed:flex-1 overflow-hidden rounded-3xl bg-white shadow-[0_40px_60px_-40px_#4a2447] feed:shadow-none">
           {days.map((name, index) => (
             <div key={name} className={`border-l border-line pt-3 text-center font-semibold transition-colors first:border-l-0 ${over === index ? 'bg-petal' : ''}`}>
               {name.slice(0, 3)}

@@ -19,7 +19,6 @@ export default function Home() {
       <main id="content">
         <Journey />
 
-        <div className="rest">
         <section aria-labelledby="rules" className="gutter grid gap-x-[6vw] gap-y-10 py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:py-36">
           <div className="lg:sticky lg:top-16 lg:self-start">
             <h2 id="rules" className="wipe display text-[clamp(2.3rem,5.2vw,5.5rem)]">
@@ -91,7 +90,6 @@ export default function Home() {
             </a>
           </p>
         </section>
-        </div>
       </main>
       <Footer />
     </>

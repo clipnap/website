@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { Speaker } from '@/components/speaker';
 import { hour, speech } from './speech';
-import { Chips, InPhone, sheet, Step, useStill, useStory } from './story';
+import { Chips, InPhone, Step, useStill, useStory } from './story';
 import { Caption } from './talk';
 import { days } from './week';
 
@@ -82,7 +82,6 @@ export function Post() {
         </InPhone>
         <div className="relative feed:contents">
           <Chips
-            bar
             label="How much runs by itself"
             names={levels.map(({ name }) => name)}
             at={level}
@@ -91,22 +90,21 @@ export function Post() {
               back();
             }}
           />
-          <div className={`feed:order-2 feed:rounded-t-3xl feed:bg-white ${sheet}`}>
-          <div className="mt-6 min-h-36 feed:mt-0 feed:min-h-30" aria-live="polite">
+          <div className="mt-6 min-h-36 feed:order-1 feed:mt-0 feed:min-h-26" aria-live="polite">
             {posted ? (
               <>
-                <p className="display text-[clamp(1.9rem,3vw,3rem)]">It’s out</p>
+                <p className="display text-[clamp(1.9rem,3vw,3rem)] feed:text-[1.6rem]">It’s out</p>
                 <p className="mt-2 text-xl" aria-hidden="true">
-                  <b className="display text-[2.4rem] text-wine tabular-nums">{count}</b> likes
+                  <b className="display text-[2.4rem] feed:text-[1.6rem] text-wine tabular-nums">{count}</b> likes
                 </p>
                 <p className="mt-1 text-lg">{after}</p>
               </>
             ) : (
               <>
-                <p className="display text-[clamp(1.9rem,3vw,3rem)]">
+                <p className="display text-[clamp(1.9rem,3vw,3rem)] feed:text-[1.6rem]">
                   {days[slot.day]}, {hour(slot.minutes)}
                 </p>
-                <p className="mt-3 max-w-[34ch] text-lg leading-normal">{text}</p>
+                <p className="mt-3 max-w-[34ch] text-lg feed:mt-1.5 leading-normal">{text}</p>
               </>
             )}
           </div>
@@ -117,13 +115,12 @@ export function Post() {
               setPosted(true);
               finish(6);
             }}
-            className="min-h-12 cursor-pointer rounded-[13px] bg-plum px-5 font-bold feed:w-full text-white transition-transform hover:scale-104 hover:bg-violet active:scale-95">
+            className="min-h-12 cursor-pointer rounded-[13px] bg-plum px-5 font-bold feed:order-2 feed:bg-raspberry text-white transition-transform hover:scale-104 hover:bg-violet active:scale-95">
             {posted ? 'Again' : button}
           </button>
-          </div>
-          <div className="mt-7 feed:order-1 feed:mt-auto feed:mb-3 wide:min-h-36" aria-live="polite">
+          <div className="mt-7 feed:relative feed:-mb-3.5 feed:mt-0 feed:h-0 wide:min-h-36" aria-live="polite">
             {talk > 0 && (
-              <div className="grid gap-2">
+              <div className="grid gap-2 feed:absolute feed:inset-x-3 feed:bottom-19">
                 <motion.p {...arrive} className={`${bubble} rounded-bl-sm bg-white font-bold`}>
                   {about.comment}
                 </motion.p>
