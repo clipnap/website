@@ -1,6 +1,6 @@
 'use client';
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { length, pieces, seconds, tokens, written, type Piece } from '@/demo/edit';
 import { Speaker } from '@/components/speaker';
@@ -18,6 +18,7 @@ const on: Tools = { pauses: true, fillers: true, captions: true, zoom: true };
 // Everything the edit takes out, in the order it goes.
 const cuts = tokens.flatMap(({ kind }, id) => (kind === 'word' ? [] : [id]));
 const along = (ms: number) => `translateX(${(ms / rawLength) * 100}%)`;
+const spring = { type: 'spring', stiffness: 260, damping: 30 } as const;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Up to three words on screen at once, never across a silence or a full stop. */
 function captionOf(left: Piece[], words: Map<number, string>, current: number) {
@@ -48,9 +49,11 @@ export function Demo({ away }: { away: boolean }) {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const head = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
+  const headline = useRef<HTMLDivElement>(null);
   // Phones let CSS move the mouth, which saves drawing everything again many times a second.
   const light = useMedia(feed);
   const spoken = useRef(-1);
+  const moved = useRef(-Infinity);
 
   const { pauses, fillers } = tools;
   const left = useMemo(() => pieces(tokens, { pauses, fillers }, mark), [pauses, fillers, mark]);
@@ -112,6 +115,11 @@ export function Demo({ away }: { away: boolean }) {
 
   // Takes out one word or silence after the other, then plays the finished clip.
   const edit = (step = 0) => {
+    // On phones the heavy moments wait until the page stands still.
+    if (matchMedia(feed).matches && performance.now() - moved.current < 400) {
+      timer.current = setTimeout(() => edit(step), 200);
+      return;
+    }
     if (step === cuts.length || still()) {
       setMark(Infinity);
       apply(on);
@@ -135,6 +143,8 @@ export function Demo({ away }: { away: boolean }) {
   // The visitor first sees the raw clip, then watches the edit happen. Waits for a tab opened in the background.
   useEffect(() => {
     if (still()) return;
+    const scrolled = () => (moved.current = performance.now());
+    addEventListener('scroll', scrolled, { passive: true });
     const start = () => {
       if (document.hidden) return;
       document.removeEventListener('visibilitychange', start);
@@ -144,17 +154,25 @@ export function Demo({ away }: { away: boolean }) {
     document.addEventListener('visibilitychange', start);
     start();
     return () => {
+      removeEventListener('scroll', scrolled);
       document.removeEventListener('visibilitychange', start);
       clearTimeout(timer.current);
     };
   }, []);
+
+  // The underline follows the voice without drawing the headline again for every word.
+  useLayoutEffect(() => {
+    const word = cutting ? null : headline.current!.querySelector(`[data-word="${current}"]`);
+    word?.setAttribute('data-now', '');
+    return () => word?.removeAttribute('data-now');
+  }, [current, cutting, left]);
 
   const piece = left.find(({ id }) => id === current);
   const caption = tools.captions ? captionOf(left, words, current) : [];
   const scale = tools.zoom && piece && piece.take % 2 === 1 ? 1.22 : 1;
 
   return (
-    <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
+    <MotionConfig reducedMotion="user" transition={spring}>
       <div className="gutter grid gap-x-10 gap-y-10 text-moon feed:gap-y-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="grid">
           <h1 className="sr-only">You film. Clipnap cuts it, captions it and posts it.</h1>
@@ -164,9 +182,9 @@ export function Demo({ away }: { away: boolean }) {
             <p className={about}>{hero}</p>
           </div>
           <div className={place}>
-            <div aria-hidden="true">
+            <div ref={headline} aria-hidden="true">
               {/* The headline stands still while words are struck out, then closes all the gaps at once. */}
-              {cutting ? <Line left={raw} words={rawText} mark={mark} /> : <Line left={left} words={words} current={current} />}
+              {cutting ? <Line left={raw} words={rawText} mark={mark} /> : <Line left={left} words={words} />}
             </div>
             <motion.p layout="position" layoutDependency={left} className={about}>
               {hero}
@@ -220,9 +238,7 @@ export function Demo({ away }: { away: boolean }) {
 
         <div className="relative h-20 rounded-xl feed:h-14 wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
           <div aria-hidden="true" className="flex h-full">
-            {tokens.map(({ kind, ms }, id) => (
-              <Segment key={id} id={id} kind={kind} ms={ms} marked={id === mark} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
-            ))}
+            <Segments left={left} mark={mark} />
           </div>
           <div ref={head} aria-hidden="true" className={`pointer-events-none absolute inset-x-0 -inset-y-2 will-change-transform ${cutting ? 'transition-transform duration-200' : ''}`}>
             <div className="h-full w-[3px] rounded-full bg-raspberry" />
@@ -251,23 +267,21 @@ export function Demo({ away }: { away: boolean }) {
   );
 }
 
-function Line({
+const Line = memo(function Line({
   left,
   words,
-  current,
   mark,
   hidden,
 }: {
   left: Piece[];
   words: Map<number, string>;
-  current?: number;
   mark?: number;
   hidden?: boolean;
 }) {
   const items = left.map(({ id, kind, ms }) => {
     const look = `relative inline-flex items-center whitespace-nowrap rounded-[0.12em] ${
       kind === 'word' ? '' : 'text-blush'
-    } ${id === current && kind === 'word' ? 'underline decoration-raspberry decoration-[0.09em] underline-offset-[0.12em]' : ''}`;
+    } data-now:underline data-now:decoration-raspberry data-now:decoration-[0.09em] data-now:underline-offset-[0.12em]`;
     const inside =
       kind === 'pause' ? (
         <span className="silence block h-[0.52em] rounded-[0.12em]" style={{ width: `${ms / 900}em` }} />
@@ -283,6 +297,7 @@ function Line({
     return (
       <motion.span
         key={id}
+        data-word={kind === 'word' ? id : undefined}
         layout="position"
         layoutDependency={left}
         exit={{ opacity: 0, y: '0.7em', rotate: 7, transition: { duration: 0.3, ease: 'easeIn' } }}
@@ -299,14 +314,20 @@ function Line({
       {hidden ? items : <AnimatePresence initial={false} mode="popLayout">{items}</AnimatePresence>}
     </div>
   );
-}
+});
 
 const bars = Array.from({ length: 26 }, (_, i) => i);
 const wave = (id: number, bar: number) => 0.25 + 0.75 * Math.abs(Math.sin(id * 7.3 + bar * 1.9) * Math.cos(id + bar * 0.63));
 
+const Segments = memo(({ left, mark }: { left: Piece[]; mark: number }) =>
+  tokens.map(({ kind, ms }, id) => (
+    <Segment key={id} id={id} kind={kind} ms={ms} marked={id === mark} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
+  )),
+);
+
 const Segment = ({ id, kind, ms, width, marked }: { id: number; kind: string; ms: number; width: number; marked: boolean }) => (
   <div
-    className="h-full overflow-hidden px-px transition-[width,padding] duration-500 ease-out"
+    className="h-full overflow-hidden px-px transition-[width,padding] duration-500 ease-out feed:transition-none"
     style={{ width: `${width}%`, paddingInline: width ? undefined : 0 }}>
     <div
       className={`flex h-full items-center gap-[2px] overflow-hidden rounded-md px-1 ${

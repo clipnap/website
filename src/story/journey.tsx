@@ -330,6 +330,21 @@ export function Journey() {
     [chosen, slot, done, step, wide, phone],
   );
 
+  // Kept, so that scrolling past the opening does not draw all the steps again.
+  const all = useMemo(
+    () => (
+      <>
+        <Ideas />
+        <Film key={`film ${story.take}`} />
+        <Edit key={`edit ${story.take}`} />
+        <Write key={`write ${story.take}`} />
+        <Week />
+        <Post key={`post ${story.take} ${slot.day} ${slot.minutes}`} />
+        <Learn />
+      </>
+    ),
+    [story.take, slot],
+  );
   const field = stars.map(({ left, top, size, delay }) => (
     <i key={left} className="star absolute rounded-full bg-mist/70" style={{ left, top, width: size, height: size, animationDelay: delay }} />
   ));
@@ -364,13 +379,7 @@ export function Journey() {
             <Demo away={away} />
           </div>
           {!wide && <div id="how" />}
-          <Ideas />
-          <Film key={`film ${story.take}`} />
-          <Edit key={`edit ${story.take}`} />
-          <Write key={`write ${story.take}`} />
-          <Week />
-          <Post key={`post ${story.take} ${slot.day} ${slot.minutes}`} />
-          <Learn />
+          {all}
 
           {wide && (
             <>
