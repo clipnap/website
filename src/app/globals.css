@@ -4,7 +4,13 @@
 @custom-variant wide (&:where(.wide *));
 /* Phones: every step fills the screen and a swipe goes to the next one. The same query as in smooth.tsx. */
 @custom-variant feed {
-  @media (max-width: 639px) and (min-height: 620px) and (orientation: portrait) {
+  @media (max-width: 639px) and (min-height: 540px) and (orientation: portrait) {
+    @slot;
+  }
+}
+/* Phones whose browser takes much of the height with its bars. After `feed`, so it wins. */
+@custom-variant short {
+  @media (max-width: 639px) and (min-height: 540px) and (max-height: 639px) and (orientation: portrait) {
     @slot;
   }
 }
@@ -393,7 +399,7 @@ main:not(:has(.wide)) .rise::before {
  * Phones. The body scrolls instead of the page, so the browser's address bar stays put and a step always fits.
  * The visitor's own phone is the phone: what it shows (`.screen`) fills the step, the things to tap sit at the bottom.
  */
-@media (max-width: 639px) and (min-height: 620px) and (orientation: portrait) {
+@media (max-width: 639px) and (min-height: 540px) and (orientation: portrait) {
   html:has([data-panel]) {
     height: 100%;
     overflow: hidden;
@@ -451,7 +457,7 @@ main:not(:has(.wide)) .rise::before {
     transform: none;
   }
 }
-@media (max-width: 639px) and (min-height: 620px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 639px) and (min-height: 540px) and (orientation: portrait) and (prefers-reduced-motion: no-preference) {
   html:has([data-panel]) body {
     scroll-behavior: smooth;
   }

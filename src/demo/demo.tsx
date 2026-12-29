@@ -32,7 +32,7 @@ function captionOf(left: Piece[], words: Map<number, string>, current: number) {
 }
 
 const place = 'col-start-1 row-start-1 self-center';
-const about = 'mt-7 max-w-[46ch] wide:mt-[3svh] text-lg leading-normal text-mist feed:mt-2 feed:text-base feed:text-moon';
+const about = 'mt-7 max-w-[46ch] wide:mt-[3svh] text-lg leading-normal text-mist feed:mt-2 feed:text-base short:text-[0.9375rem] short:leading-snug feed:text-moon';
 
 export function Demo({ away }: { away: boolean }) {
   const [tools, setTools] = useState(off);
@@ -173,7 +173,7 @@ export function Demo({ away }: { away: boolean }) {
         </div>
       </div>
 
-      <div className="gutter mt-10 pb-10 text-moon feed:mt-4 feed:px-0 feed:pb-0 wide:mt-[4svh] wide:pb-[3svh]">
+      <div className="gutter mt-10 pb-10 text-moon feed:mt-4 short:mt-2.5 feed:px-0 feed:pb-0 wide:mt-[4svh] wide:pb-[3svh]">
         <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-3 feed:flex-nowrap feed:gap-x-3">
           <button
             type="button"
@@ -194,7 +194,7 @@ export function Demo({ away }: { away: boolean }) {
           </p>
         </div>
 
-        <div className="relative h-20 rounded-xl feed:h-14 wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
+        <div className="relative h-20 rounded-xl feed:h-14 short:h-11 wide:h-[clamp(3.25rem,8.5svh,5rem)] bg-[#120c16] py-2 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-blush">
           <div aria-hidden="true" className="flex h-full">
             {tokens.map(({ kind, ms }, id) => (
               <Segment key={id} id={id} kind={kind} marked={id === mark} width={left.some((one) => one.id === id) ? (ms / rawLength) * 100 : 0} />
@@ -221,7 +221,7 @@ export function Demo({ away }: { away: boolean }) {
             className="absolute inset-0 size-full cursor-ew-resize touch-pan-y opacity-0"
           />
         </div>
-        <p className="hidden items-center justify-center gap-1.5 py-3 font-semibold text-mist feed:flex">
+        <p className="hidden items-center justify-center gap-1.5 py-3 short:py-2 font-semibold text-mist feed:flex">
           <svg viewBox="0 0 24 24" className="nudge size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M6 14l6-6 6 6" />
           </svg>
@@ -275,7 +275,7 @@ function Line({
     );
   });
   return (
-    <div className="display relative flex flex-wrap gap-x-[0.24em] text-[clamp(2.15rem,min(4.75vw,8.6svh),5.2rem)] feed:text-[min(8.2vw,2.15rem)]">
+    <div className="display relative flex flex-wrap gap-x-[0.24em] text-[clamp(2.15rem,min(4.75vw,8.6svh),5.2rem)] feed:text-[min(8.2vw,2.15rem)] short:text-[min(7vw,1.55rem)]">
       {hidden ? items : <AnimatePresence initial={false} mode="popLayout">{items}</AnimatePresence>}
     </div>
   );

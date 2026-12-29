@@ -121,7 +121,7 @@ export const Chips = ({
   <div
     role="group"
     aria-label={label}
-    className={`flex flex-wrap gap-2 ${bar ? `feed:order-last feed:-mx-5 feed:min-h-14 feed:flex-none feed:flex-nowrap feed:items-center feed:overflow-x-auto feed:overscroll-x-contain feed:px-5 feed:[scrollbar-width:none] ${light ? 'feed:bg-plum' : 'feed:bg-white'}` : 'feed:gap-1.5'}`}>
+    className={`flex flex-wrap gap-2 ${bar ? `feed:order-last feed:-mx-5 feed:min-h-14 short:min-h-12 feed:flex-none feed:flex-nowrap feed:items-center feed:overflow-x-auto feed:overscroll-x-contain feed:px-5 feed:[scrollbar-width:none] ${light ? 'feed:bg-plum' : 'feed:bg-white'}` : 'feed:gap-1.5'}`}>
     {names.map((name, index) => (
       <button
         key={name}
@@ -171,11 +171,11 @@ export function Step({ step, hint, children }: { step: number; hint?: string; ch
       className={`rise gutter relative isolate grid gap-9 pt-[calc(4rem+5vw)] pb-20 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-center lg:gap-[4vw] wide:absolute wide:inset-x-0 wide:top-0 wide:bottom-14 wide:py-0 ${step < 3 ? 'text-moon' : step === 3 ? 'text-white' : 'text-plum'}`}>
       <div className="page contents">
       <div className="feed:pointer-events-none feed:-mx-5 feed:-mb-6 feed:bg-linear-to-b feed:from-(--is) feed:from-65% feed:to-transparent feed:px-5 feed:pb-8">
-        <div aria-hidden="true" className="hidden h-13 items-center justify-between font-semibold feed:flex">
+        <div aria-hidden="true" className="hidden h-13 items-center justify-between font-semibold feed:flex short:h-10">
           <Logo />
           {step} of {steps.length}
         </div>
-        <h2 className="display text-[clamp(2.1rem,min(3.9vw,7.4svh),4.2rem)] feed:text-[2rem]">{title}</h2>
+        <h2 className="display text-[clamp(2.1rem,min(3.9vw,7.4svh),4.2rem)] feed:text-[2rem] short:text-[1.625rem]">{title}</h2>
         <p className="mt-5 max-w-[34ch] text-xl leading-normal feed:sr-only">{text}</p>
         {done.has(step) ? (
           <button

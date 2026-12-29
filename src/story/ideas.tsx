@@ -24,7 +24,7 @@ export function Ideas() {
       <p className={`font-display leading-[1.08] font-extrabold tracking-tight text-balance ${wide ? 'text-[9.6cqw]' : 'text-[1.7rem] feed:text-[1.35rem]'}`}>
         {rising ? `“${idea.hook}”` : 'Skip this one.'}
       </p>
-      <p className={`leading-snug text-slate ${wide ? 'mt-[0.8em] text-[5.7cqw]' : 'mt-[0.8em] text-lg feed:mt-1.5 feed:text-base'}`}>{why}</p>
+      <p className={`leading-snug text-slate ${wide ? 'mt-[0.8em] text-[5.7cqw]' : 'mt-[0.8em] text-lg feed:mt-1.5 feed:text-base short:hidden'}`}>{why}</p>
       {rising && (
         <button
           type="button"
@@ -44,7 +44,7 @@ export function Ideas() {
       <div className="grid justify-items-center gap-6 feed:contents wide:grid-cols-[minmax(0,1fr)_auto] wide:items-center wide:gap-[2vw]">
         <div className="grid w-full justify-items-center gap-6 feed:contents">
           <Chips bar light label="Topic" names={topics.map(({ name }) => name)} at={topic} pick={(index) => tried(index, trend === 3 ? 0 : trend)} />
-          <div data-look className="relative grid w-[min(100%,25rem)] place-items-center feed:my-auto feed:w-[min(100%,100dvh-28.6rem)] feed:self-center wide:w-auto">
+          <div data-look className="relative grid w-[min(100%,25rem)] place-items-center feed:my-auto feed:w-[min(100%,100dvh-28.6rem)] short:w-[min(100%,100dvh-23.6rem)] feed:self-center wide:w-auto">
             <MoonDock own step={1} className="relative w-full wide:w-[min(60svh,34vw)]" />
             {trends.map(({ name, rising: up, x, y, size }, index) => (
               <button
@@ -53,7 +53,7 @@ export function Ideas() {
                 aria-pressed={index === trend}
                 onClick={() => tried(topic, index)}
                 style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, ['--depth' as string]: size / 3, animationDelay: `${-index * 1.7}s` }}
-                className={`trend absolute grid aspect-square cursor-pointer place-content-center rounded-full p-[7%] text-center text-balance text-[clamp(0.875rem,1.15vw,1.125rem)] feed:p-1 feed:text-[min(0.8125rem,1.8dvh)] feed:leading-tight leading-[1.1] font-extrabold transition-[background,color,box-shadow] duration-300 ${
+                className={`trend absolute grid aspect-square cursor-pointer place-content-center rounded-full p-[7%] text-center text-balance text-[clamp(0.875rem,1.15vw,1.125rem)] feed:p-1 feed:text-[min(0.8125rem,1.8dvh)] short:p-0 short:text-[0.6875rem] feed:leading-tight leading-[1.1] font-extrabold transition-[background,color,box-shadow] duration-300 ${
                   index === trend
                     ? 'bg-raspberry text-white shadow-[0_0_0_6px_#d91f6355]'
                     : up
