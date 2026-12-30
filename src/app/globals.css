@@ -368,6 +368,12 @@ main:not(:has(.wide)) .rise::before {
       animation-timeline: view(block auto -6vw);
       animation-range: entry 0% entry 100%;
     }
+    /* On phones it is small and comes last, so it is level while a part of it is still to come. */
+    @media (max-width: 639px) {
+      .roll {
+        animation-range: entry -60% entry 60%;
+      }
+    }
   }
 }
 @keyframes wipe {

@@ -48,7 +48,7 @@ export function Post() {
     setCount(0);
     setTalk(0);
   };
-  const bubble = 'w-fit rounded-2xl px-4 py-2.5 text-lg';
+  const bubble = 'w-fit rounded-2xl px-4 py-2.5 text-lg feed:px-3.5 feed:py-1.5 feed:text-base';
   const arrive = { initial: still ? (false as const) : { scale: 0.6, y: 24, opacity: 0 }, animate: { scale: 1, y: 0, opacity: 1 }, transition: { type: 'spring', stiffness: 300, damping: 20 } as const };
   return (
     <Step step={6}>
@@ -93,13 +93,13 @@ export function Post() {
           />
           <div className="mt-6 min-h-36 feed:mt-0 feed:min-h-0 feed:text-center" aria-live="polite">
             {posted ? (
-              <>
+              <div className="feed:flex feed:items-baseline feed:justify-center feed:gap-4">
                 <p className="display text-[clamp(1.9rem,3vw,3rem)] feed:text-[2.2rem]">It’s out</p>
-                <p className="mt-2 text-xl" aria-hidden="true">
+                <p className="mt-2 text-xl feed:mt-0" aria-hidden="true">
                   <b className="display text-[2.4rem] feed:text-[1.6rem] text-wine tabular-nums feed:text-blush">{count}</b> likes
                 </p>
                 <p className="mt-1 text-lg feed:hidden">{after}</p>
-              </>
+              </div>
             ) : (
               <>
                 <p className="display text-[clamp(1.9rem,3vw,3rem)] feed:text-[min(8.4vw,2.2rem)]">
@@ -120,7 +120,11 @@ export function Post() {
             {posted ? 'Again' : button}
           </button>
           <div className="mt-7 feed:order-first feed:mt-0 feed:mb-5 wide:min-h-36" aria-live="polite">
-            {posted && <p className="mb-2.5 text-lg leading-snug feed:hidden">“Comment {about.comment} and I’ll send you the details.”</p>}
+            {posted && (
+              <p className="mb-2.5 text-lg leading-snug feed:mb-2 feed:w-fit feed:rounded-lg feed:bg-plum/70 feed:px-2.5 feed:py-1 feed:text-[min(3.7vw,1rem)]">
+                “Comment {about.comment} and I’ll send you the details.”
+              </p>
+            )}
             {talk > 0 && (
               <div className="grid gap-2">
                 <motion.p {...arrive} className={`${bubble} rounded-bl-sm bg-white font-bold feed:text-plum`}>
