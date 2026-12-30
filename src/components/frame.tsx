@@ -3,12 +3,12 @@ import { Logo } from '@/components/logo';
 import { company } from '@/company';
 
 export const Header = ({ night = false }: { night?: boolean }) => (
-  <header className={`gutter flex items-center justify-between gap-4 py-4 ${night ? 'absolute inset-x-0 top-0 z-10 text-moon' : ''}`}>
+  <header className={`gutter flex items-center justify-between gap-4 py-4 ${night ? 'absolute inset-x-0 top-0 z-10 text-moon feed:text-plum' : ''}`}>
     <a href="/" className="flex min-h-11 items-center">
       <Logo />
     </a>
     <nav aria-label="Main" className="flex gap-5 font-semibold sm:gap-8">
-      <a href="/#how" className="flex min-h-11 items-center underline-offset-4 hover:underline">
+      <a href="/#how" className={`flex min-h-11 items-center underline-offset-4 hover:underline ${night ? 'feed:hidden' : ''}`}>
         How it works
       </a>
       <a href="/#all" className="flex min-h-11 items-center underline-offset-4 hover:underline">

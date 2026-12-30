@@ -2,7 +2,7 @@
 
 /* The home page while its steps share one stage (see src/story/journey.tsx). */
 @custom-variant wide (&:where(.wide *));
-/* Phones: one step at a time, see the end of this file. The same query as in smooth.tsx. */
+/* Phones: one screen for every step, see the end of this file. The same query as in smooth.tsx. */
 @custom-variant feed (@media (max-width: 639px));
 
 @theme {
@@ -386,53 +386,62 @@ main:not(:has(.wide)) .rise::before {
 }
 
 /*
- * Phones. The page scrolls as any other page. The seven steps share one place and the visitor taps through them, so only
- * one is drawn. Nothing here may repaint while the page scrolls: no scroll snapping, no moving clip paths or shadows.
+ * Phones. Every step is one screen of colour with one picture that reaches the edges, and the page scrolls as any other.
+ * Nothing here may repaint while it scrolls: no scroll snapping, no moving clip paths or shadows.
  */
 @media (max-width: 639px) {
-  /* Going from step to step must not move the page by itself. */
-  main {
-    overflow-anchor: none;
-  }
-  main .rise.rise {
-    display: block;
-    padding-block: 0;
+  main [data-panel] {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: max(100svh, 35rem);
+    padding: 0;
     /* Hearts and words flying off the picture must not make the page wider than the phone. */
     overflow: clip;
-    background: var(--is);
   }
-  main .rise.rise[data-on='false'] {
-    display: none;
+  main .rise.rise {
+    height: max(100svh, 41rem);
+    background: var(--is);
+    /* Steps far away cost nothing. */
+    content-visibility: auto;
   }
   main .rise.rise::before {
     content: none;
-  }
-  /* Focused only so that screen readers start at the new step. */
-  .rise h2:focus-visible {
-    outline: none;
-  }
-  .page {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    min-height: clamp(38rem, 100svh, 52rem);
-    padding-top: 18px;
   }
   /* The picture takes the height the rest leaves. */
   .screen {
     flex: 1 1 0;
     width: 100%;
     height: auto;
-    min-height: clamp(12.5rem, 28svh, 15rem);
+    min-height: 0;
     margin: 0;
     aspect-ratio: auto;
+    overflow: clip;
+    border-radius: 2rem 2rem 0 0;
+    /* A phone draws every block again in which something moved, so the picture has a layer of its own. */
+    will-change: transform;
+  }
+  [data-panel='0'] .screen {
+    border-radius: 0 0 2rem 2rem;
   }
   .phone {
     transform: none;
   }
-  /* A wide picture shows the face, not the shirt. */
+  /* However low or wide the picture is, it shows the whole face, in front of an empty wall. */
+  .screen .phone {
+    background: linear-gradient(135deg, #f7c3d3, #e88aa9);
+  }
+  .screen .room {
+    display: none;
+  }
   .screen svg[viewBox='0 0 270 480'] {
-    height: 118%;
+    position: absolute;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    height: var(--zoom, 172%);
+    aspect-ratio: 270 / 480;
+    translate: -50% var(--lift, -13%);
   }
   .screen.screen,
   .wipe.wipe,
@@ -443,35 +452,17 @@ main:not(:has(.wide)) .rise::before {
   .call {
     animation-name: press;
   }
-  /*
-   * A phone draws every block again in which something moved. So what moves has a layer of its own, as small as possible,
-   * and the drawn person moves in a few steps instead of 60 times a second.
-   */
-  .screen {
-    will-change: transform;
-  }
+  /* The drawn person moves in a few steps instead of 60 times a second. */
   .mouth {
     animation-timing-function: steps(2);
   }
   .screen svg g {
     transition-timing-function: steps(3) !important;
   }
-  .nudge {
-    animation-iteration-count: 3;
-  }
 }
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
-  }
-  [data-panel] > .page {
-    animation: enter 0.3s ease-out backwards;
-  }
-}
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateX(18px);
   }
 }
 @keyframes press {

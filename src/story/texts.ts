@@ -1,47 +1,55 @@
 /** Everything the home page says and shows as an example. */
 export const hero = 'Clipnap tells you what to post, edits your videos and photos, and posts them for you. Coming soon for iPhone and Android.';
 
+/** `short` is the text on phones. */
 export const steps = [
   {
     name: 'Ideas',
     title: 'It tells you what to post',
     text: 'It follows what is rising in your topic and turns it into six ideas a week.',
+    short: 'Six ideas a week, from what is rising now.',
     hint: 'Tap a trend on the moon'
   },
   {
     name: 'Film',
     title: 'You film, talk, or let it draw',
     text: 'Read the script next to the lens, tell it like a voice message, or get an animated video with no camera at all.',
+    short: 'Even without a camera.',
     hint: 'Press the red button'
   },
   {
     name: 'Edit',
     title: 'It makes the edit',
     text: 'Videos and photos. Edit on your own, with help, or let Clipnap do all of it.',
+    short: 'On your own, with help, or all by itself.',
     hint: 'Tap the pink words to cut them'
   },
   {
     name: 'Write',
     title: 'It writes the caption',
     text: 'In your tone, with its own version for every network. Risky claims are flagged.',
+    short: 'In your tone. Risky claims are flagged.',
     hint: 'Something is wrong here. Fix it'
   },
   {
     name: 'Schedule',
     title: 'It plans the week',
     text: 'Every post goes out at the time that works best for you.',
+    short: 'Always at the best time. Try moving yours.',
     hint: 'Drag your video to another day'
   },
   {
     name: 'Post',
     title: 'It posts, or asks first',
     text: 'You choose how much runs by itself. Risky claims always wait for you.',
+    short: 'You choose how much runs by itself.',
     hint: 'Press the button and watch'
   },
   {
     name: 'Learn',
     title: 'It tells you what worked',
     text: 'One score and one thing to do next. That goes straight into next week’s ideas.',
+    short: 'After every post, one thing to do next.',
     hint: 'Drag along the curve'
   }
 ];

@@ -17,7 +17,7 @@ export function Film() {
   const Way = [Camera, Voice, Drawn][way];
   return (
     <Step step={2} hint={hints[way]}>
-      <div className="grid gap-6 feed:contents">
+      <div className="grid gap-6 feed:relative feed:gap-0 feed:flex feed:min-h-0 feed:flex-1 feed:flex-col">
         <Chips light label="Way to make a video" names={ways} at={way} pick={setWay} />
         <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:contents wide:gap-[3vw]">
           <Way said={said} />
@@ -27,8 +27,9 @@ export function Film() {
   );
 }
 
-/** What there is to read and press. As high in every state, so the picture on phones keeps its size. */
-const card = 'sm:min-h-72 feed:min-h-38';
+/** What there is to read and press. On phones it lies over the bottom of the picture. */
+const card = 'sm:min-h-72 feed:absolute feed:inset-x-0 feed:bottom-0 feed:px-5 feed:text-center';
+const shade = 'feed:bg-linear-to-t feed:from-plum feed:from-70% feed:to-transparent feed:pt-14 feed:pb-7';
 const place = 'relative mx-auto h-[30rem] sm:h-[27rem] wide:h-[min(66svh,44vw)]';
 
 /** A record button for a drawn person. The visitor's own camera is never used. */
@@ -60,12 +61,13 @@ function Camera({ said }: { said: Said[] }) {
   };
   return (
     <>
-      <InPhone step={2} className={place}>
+      <InPhone step={2} className={`${place} [--lift:-10%] [--zoom:138%]`}>
         <Speaker speaking={recording && said[at].out !== 'pause'} asleep={recording && said[at].out === 'pause'} />
         <p className="absolute inset-x-[5%] top-[3%] feed:hidden rounded-[4cqw] bg-plum/88 p-[4cqw] text-center text-[6cqw] leading-tight font-semibold text-white/65">
           {prompter}
         </p>
-        <p className="absolute right-[5%] bottom-[7.5%] flex items-center gap-[2cqw] rounded-full bg-plum px-[3.5cqw] py-[1cqw] text-[5.4cqw] feed:text-[1.0625rem] font-bold text-white tabular-nums">
+        <i aria-hidden="true" className="absolute inset-x-0 bottom-0 hidden h-3/5 bg-linear-to-t from-plum from-45% to-transparent feed:block" />
+        <p className="absolute right-[5%] bottom-[7.5%] flex feed:hidden items-center gap-[2cqw] rounded-full bg-plum px-[3.5cqw] py-[1cqw] text-[5.4cqw] font-bold text-white tabular-nums">
           {recording && <i className="pulse size-[3cqw] rounded-full bg-raspberry" />}
           {clock(Math.round(heard.reduce((sum, { seconds }) => sum + seconds, 0)))}
         </p>
@@ -73,23 +75,25 @@ function Camera({ said }: { said: Said[] }) {
           type="button"
           onClick={toggle}
           aria-label={recording ? 'Stop the pretend recording' : 'Start a pretend recording'}
-          className={`absolute bottom-[5%] left-1/2 grid size-[23cqw] feed:size-[20cqw] -translate-x-1/2 cursor-pointer place-items-center rounded-full border-[1.4cqw] border-white bg-plum/40 active:scale-95 ${recording || taken ? '' : 'call'}`}>
+          className={`absolute bottom-[5%] left-1/2 grid size-[23cqw] feed:bottom-7 feed:size-[20cqw] -translate-x-1/2 cursor-pointer place-items-center rounded-full border-[1.4cqw] border-white bg-plum/40 active:scale-95 ${recording || taken ? '' : 'call'}`}>
           <span className={`bg-raspberry transition-all duration-300 ${recording ? 'size-[8.5cqw] rounded-[2cqw]' : 'size-[16.5cqw] feed:size-[14.5cqw] rounded-full'}`} />
         </button>
       </InPhone>
-      <div className={card} aria-live="polite">
-        <Title>
-          {recording ? 'Recording' : taken ? `Got it. ${slips.length - pauses} filler words and ${pauses === 1 ? '1 long pause' : `${pauses} long pauses`}.` : 'Go on, press it'}
-        </Title>
+      <div className={`${card} feed:pointer-events-none feed:pb-32`} aria-live="polite">
+        <div className={recording ? 'feed:sr-only' : ''}>
+          <Title>
+            {recording ? 'Recording' : taken ? `Got it. ${slips.length - pauses} filler words and ${pauses === 1 ? '1 long pause' : `${pauses} long pauses`}.` : 'Go on, press it'}
+          </Title>
+        </div>
         {recording && (
-          <p aria-hidden="true" className="mt-2 hidden text-lg leading-snug font-semibold text-white/65 feed:block">
+          <p aria-hidden="true" className="mt-2 hidden text-xl leading-snug font-semibold text-white/65 feed:block">
             {prompter}
           </p>
         )}
-        <p className={`mt-2 max-w-[34ch] text-lg leading-normal ${recording ? 'feed:hidden' : ''}`}>
+        <p className={`mt-2 max-w-[34ch] text-lg leading-normal feed:mx-auto ${recording || taken ? 'feed:hidden' : ''}`}>
           {recording ? 'Look what slips out.' : taken ? 'Leave them. Clipnap cuts them next.' : 'Your real camera stays off.'}
         </p>
-        <ul className="mt-5 flex min-h-12 flex-wrap items-start gap-2.5 feed:mt-3 feed:min-h-0 feed:gap-1.5">
+        <ul className={`mt-5 flex min-h-12 flex-wrap items-start gap-2.5 feed:mt-3 feed:min-h-9 feed:justify-center feed:gap-1.5 ${taken ? 'feed:hidden' : ''}`}>
           {slips.map(({ text, out }, index) => (
             <motion.li
               key={index}
@@ -130,7 +134,7 @@ function Voice({ said }: { said: Said[] }) {
   return (
     <>
       <InPhone step={2} className={place}>
-        <div className="grid size-full place-content-center justify-items-center gap-[9cqw] bg-petal feed:gap-[4cqw]">
+        <div className="grid size-full place-content-center justify-items-center gap-[9cqw] bg-petal feed:gap-[5cqw] feed:bg-plum feed:pt-10 feed:pb-44 feed:text-moon">
           <button
             type="button"
             onClick={() => {
@@ -147,16 +151,16 @@ function Voice({ said }: { said: Said[] }) {
           <p className="display text-[14cqw] tabular-nums feed:text-[11cqw]">{clock(seconds)}</p>
           <div aria-hidden="true" className="flex h-[17cqw] items-center gap-[1.2cqw] feed:h-[11cqw]">
             {Array.from({ length: 21 }, (_, index) => (
-              <i key={index} className={`w-[1.7cqw] rounded-full bg-plum ${listening ? 'voice' : ''}`} style={{ height: `${20 + ((index * 53) % 78)}%`, animationDelay: `${-index * 0.13}s` }} />
+              <i key={index} className={`w-[1.7cqw] rounded-full bg-plum feed:bg-moon ${listening ? 'voice' : ''}`} style={{ height: `${20 + ((index * 53) % 78)}%`, animationDelay: `${-index * 0.13}s` }} />
             ))}
           </div>
         </div>
       </InPhone>
-      <div className={card} aria-live="polite">
+      <div className={`${card} ${shade} feed:pointer-events-none feed:min-h-52`} aria-live="polite">
         <Title>{listening ? 'Listening' : found ? 'Found the point' : 'Tell it like a voice message'}</Title>
         {found && !listening ? (
           <>
-            <p className="mt-2 max-w-[34ch] text-xl leading-snug feed:text-lg">“{idea.hook}”</p>
+            <p className="mt-2 max-w-[34ch] text-xl leading-snug feed:mx-auto feed:text-lg">“{idea.hook}”</p>
             <ul className="my-4 grid max-w-xs gap-2 feed:my-3 feed:max-w-none feed:grid-cols-[auto_auto_1fr]">
               {['Carousel', 'Story', 'Animated video'].map((name, index) => (
                 <motion.li
@@ -172,7 +176,7 @@ function Voice({ said }: { said: Said[] }) {
             <p className="feed:hidden">Made from what you said. Nothing added.</p>
           </>
         ) : listening ? (
-          <p className="mt-2 max-w-[36ch] text-lg leading-relaxed" aria-hidden="true">
+          <p className="mt-2 max-w-[36ch] text-lg leading-relaxed feed:mx-auto feed:leading-snug" aria-hidden="true">
             {said.slice(0, Math.ceil((seconds / 45) * said.length)).map(({ text, out }, index) =>
               out === 'pause' ? null : (
                 <span key={index} className={out ? 'text-blush' : ''}>
@@ -182,7 +186,7 @@ function Voice({ said }: { said: Said[] }) {
             )}
           </p>
         ) : (
-          <p className="mt-2 max-w-[34ch] text-lg leading-normal">Press the microphone. Your real one stays off.</p>
+          <p className="mt-2 max-w-[34ch] text-lg leading-normal feed:mx-auto">Press the microphone. Your real one stays off.</p>
         )}
       </div>
     </>
@@ -218,8 +222,8 @@ function Drawn() {
       <InPhone step={2} className={place}>
         {moving && style === 1 ? (
           <div className="relative size-full overflow-hidden bg-plum">
-            <img key={frame} src={`/art/frame-${frame + 1}.svg`} alt="" className={`size-full object-cover ${frame % 2 ? 'film-out' : 'film-in'}`} />
-            <div aria-hidden="true" className="absolute inset-x-[5%] bottom-[3%] flex gap-[1.5cqw]">
+            <img key={frame} src={`/art/frame-${frame + 1}.svg`} alt="" className={`size-full object-cover feed:object-bottom ${frame % 2 ? 'film-out' : 'film-in'}`} />
+            <div aria-hidden="true" className="absolute inset-x-[5%] bottom-[3%] flex feed:hidden gap-[1.5cqw]">
               {frames.map((one) => (
                 <i key={one} className={`h-[1.6cqw] flex-1 rounded-full ${one <= frame + 1 ? 'bg-white' : 'bg-white/35'}`} />
               ))}
@@ -227,11 +231,11 @@ function Drawn() {
           </div>
         ) : moving ? (
           <div className="grid size-full content-center gap-[6cqw] bg-plum p-[6cqw] text-center text-white">
-            <img key={style} src={styleOf(style)} alt="" className="film-in w-full rounded-[6cqw] feed:absolute feed:inset-0 feed:size-full feed:rounded-none feed:object-cover" />
+            <img key={style} src={styleOf(style)} alt="" className="film-in w-full rounded-[6cqw] feed:absolute feed:inset-0 feed:size-full feed:rounded-none feed:object-cover feed:object-bottom" />
             <p className="font-display text-[8cqw] leading-tight font-extrabold feed:hidden">Your story in {style === 2 ? '3D' : styles[style].toLowerCase()}</p>
           </div>
         ) : (
-          <div className="grid size-full grid-cols-2 grid-rows-3 gap-[3cqw] bg-plum p-[4cqw] feed:grid-cols-3 feed:grid-rows-2">
+          <div className="grid size-full grid-cols-2 grid-rows-3 gap-[3cqw] bg-plum p-[4cqw] feed:grid-cols-3 feed:grid-rows-2 feed:px-5 feed:pt-22 feed:pb-46">
             {frames.map((one) => (
               <div key={one} className="relative grid min-h-0 place-items-center overflow-hidden rounded-[4cqw] bg-dusk text-[10cqw] font-extrabold text-mist/70 feed:text-[8cqw]">
                 {one}
@@ -246,9 +250,9 @@ function Drawn() {
           </div>
         )}
       </InPhone>
-      <div className={card} aria-live="polite">
+      <div className={`${card} ${shade}`} aria-live="polite">
         <Title>{moving ? 'There is your video' : drawn === 6 ? 'Six drawings. Do you like them?' : '“Why do onions make you cry?”'}</Title>
-        <p className="mt-2 max-w-[34ch] text-lg leading-normal">
+        <p className="mt-2 max-w-[34ch] text-lg leading-normal feed:mx-auto">
           {moving ? 'Now try another style.' : drawn === 6 ? 'The video is made only after you say yes.' : 'That sentence is all it needs.'}
         </p>
         {moving ? (
@@ -262,9 +266,9 @@ function Drawn() {
                   setStyle(index);
                   setFrame(0);
                 }}
-                className="group cursor-pointer text-sm font-semibold feed:text-[0.8125rem]">
+                className="group cursor-pointer text-sm font-semibold">
                 <img src={styleOf(index)} alt="" className="mb-1 w-full rounded-xl transition-transform group-hover:scale-105 group-aria-pressed:outline-3 group-aria-pressed:outline-offset-2 group-aria-pressed:outline-blush" />
-                {name}
+                <span className="feed:sr-only">{name}</span>
               </button>
             ))}
           </div>

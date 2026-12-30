@@ -40,13 +40,16 @@ export function Write() {
 
   return (
     <Step step={4}>
-      <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:contents wide:gap-[2.4vw]">
+      <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:relative feed:flex feed:min-h-0 feed:flex-1 feed:flex-col feed:items-stretch feed:gap-0 wide:gap-[2.4vw]">
         <InPhone step={4} className="mx-auto h-[24rem] wide:h-[min(58svh,38vw)]">
           <Speaker talking={0.3} />
-          <Caption said={speech(idea.hook).filter(({ out }) => !out)} at={2} />
+          <div className="feed:hidden">
+            <Caption said={speech(idea.hook).filter(({ out }) => !out)} at={2} />
+          </div>
         </InPhone>
-        <div ref={paper} className="relative rounded-3xl bg-white p-5 shadow-[0_30px_50px_-30px_#4a2447] feed:overflow-clip feed:shadow-none sm:p-7">
+        <div ref={paper} className="relative rounded-3xl bg-white p-5 shadow-[0_30px_50px_-30px_#4a2447] feed:z-1 feed:-mt-8 feed:rounded-b-none feed:rounded-t-[2rem] feed:px-5 feed:pt-6 feed:pb-7 feed:shadow-none sm:p-7">
           <Chips
+            className="feed:hidden"
             label="Network"
             names={networks}
             at={network}
@@ -55,7 +58,7 @@ export function Write() {
               setTyped(0);
             }}
           />
-          <div className="mt-5 min-h-32 text-xl leading-relaxed feed:mt-4 feed:text-lg feed:leading-normal">
+          <div className="mt-5 min-h-32 text-xl leading-relaxed feed:mt-0 feed:min-h-34 feed:leading-snug">
             <p className="sr-only">
               {text} {risky && about.claim}
             </p>
@@ -73,7 +76,7 @@ export function Write() {
               )}
             </p>
           </div>
-          <div role="status" className="mt-5 flex min-h-20 feed:mt-3 feed:p-3 flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl bg-petal p-4 leading-snug">
+          <div role="status" className="mt-5 flex min-h-20 feed:mt-4 feed:flex-nowrap flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl bg-petal p-4 leading-snug">
             {network ? (
               <p>{notes[network]}.</p>
             ) : fixed ? (
@@ -82,7 +85,7 @@ export function Write() {
               </p>
             ) : (
               <>
-                <p className="flex-1 basis-44">
+                <p className="flex-1 basis-44 feed:basis-0">
                   <b>Check the last sentence.</b> It is {about.kind}.
                 </p>
                 <button

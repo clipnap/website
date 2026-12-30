@@ -26,15 +26,17 @@ export function Speaker({ talking = 0, speaking, asleep }: Props) {
           <path d="M88 178c0-46 22-70 50-70s50 24 50 70c0 44-22 76-50 76s-50-32-50-76Z" />
         </clipPath>
       </defs>
-      <rect width="270" height="480" fill={`url(#${id}wall)`} />
-      <rect x="178" y="46" width="104" height="136" rx="6" fill="#fbe6ed" />
-      <rect x="186" y="54" width="96" height="120" fill={`url(#${id}window)`} />
-      <circle cx="236" cy="94" r="16" fill="#f7f2f8" />
-      <circle cx="243" cy="90" r="14" fill="#6b2f56" />
-      <path d="M186 114h96" stroke="#fbe6ed" strokeWidth="5" />
-      <path d="M0 96h84v9H0z" fill="#b8446f" />
-      <path d="M14 96V66h22v30zM42 96V54h15v42z" fill="#f0b93a" />
-      <path d="M61 96c-3-22 3-34 9-34s12 12 9 34z" fill="#4a2447" />
+      <g className="room">
+        <rect width="270" height="480" fill={`url(#${id}wall)`} />
+        <rect x="178" y="46" width="104" height="136" rx="6" fill="#fbe6ed" />
+        <rect x="186" y="54" width="96" height="120" fill={`url(#${id}window)`} />
+        <circle cx="236" cy="94" r="16" fill="#f7f2f8" />
+        <circle cx="243" cy="90" r="14" fill="#6b2f56" />
+        <path d="M186 114h96" stroke="#fbe6ed" strokeWidth="5" />
+        <path d="M0 96h84v9H0z" fill="#b8446f" />
+        <path d="M14 96V66h22v30zM42 96V54h15v42z" fill="#f0b93a" />
+        <path d="M61 96c-3-22 3-34 9-34s12 12 9 34z" fill="#4a2447" />
+      </g>
       <g style={{ transform: asleep ? 'rotate(7deg) translateY(9px)' : 'none', transformOrigin: '138px 330px', transition: 'transform .35s ease-in-out' }}>
         <path d="M80 200c-24-60 8-118 60-118s82 52 58 122c-4 30 12 44 6 74H76c-8-32 10-46 4-78Z" fill="#1b1320" />
         <path d="M116 230h44v52l-22 16-22-16z" fill="#a9604b" />
@@ -59,10 +61,12 @@ export function Speaker({ talking = 0, speaking, asleep }: Props) {
       </g>
       <path d="M22 480c0-116 38-184 92-196q24 26 48 0c56 12 92 80 92 196z" fill="#f0b93a" />
       <path d="M196 312c36 32 58 90 58 168h-52c6-60 4-120-6-168Z" fill="#c98d1f" />
-      <path d="M0 436h270v44H0z" fill="#4a2447" />
-      <path d="M44 392h54v32a18 18 0 0 1-18 18H62a18 18 0 0 1-18-18z" fill="#f7f2f8" />
-      <path d="M98 400h7a11 11 0 0 1 0 23h-7" fill="none" stroke="#f7f2f8" strokeWidth="6" />
-      <path d="M82 392h16v32a18 18 0 0 1-18 18h-6c8-14 10-32 8-50Z" fill="#d8cbdc" />
+      <g className="room">
+        <path d="M0 436h270v44H0z" fill="#4a2447" />
+        <path d="M44 392h54v32a18 18 0 0 1-18 18H62a18 18 0 0 1-18-18z" fill="#f7f2f8" />
+        <path d="M98 400h7a11 11 0 0 1 0 23h-7" fill="none" stroke="#f7f2f8" strokeWidth="6" />
+        <path d="M82 392h16v32a18 18 0 0 1-18 18h-6c8-14 10-32 8-50Z" fill="#d8cbdc" />
+      </g>
     </svg>
   );
 }

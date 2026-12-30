@@ -42,13 +42,13 @@ export const StoryContext = createContext<Story>(null!);
 export const useStory = () => useContext(StoryContext);
 
 export const Shell = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
-  <div className={`phone relative size-full rounded-[2rem] border-[7px] border-[#0c0810] bg-violet shadow-[0_30px_60px_-20px_#000a] feed:rounded-3xl feed:border-0 feed:shadow-none ${className}`}>
+  <div className={`phone relative size-full rounded-[2rem] border-[7px] border-[#0c0810] bg-violet shadow-[0_30px_60px_-20px_#000a] feed:rounded-none feed:border-0 feed:shadow-none ${className}`}>
     {children}
   </div>
 );
 
 const Glass = ({ children }: { children: React.ReactNode }) => (
-  <div className="relative size-full overflow-hidden rounded-[1.55rem] text-plum feed:rounded-3xl [container-type:inline-size]">{children}</div>
+  <div className="relative size-full overflow-hidden rounded-[1.55rem] text-plum feed:rounded-none [container-type:inline-size]">{children}</div>
 );
 
 type Screen = {
@@ -73,7 +73,7 @@ export function Screen({ step, children, over }: Screen) {
   );
 }
 
-/** A place for the phone. On wide screens the travelling phone lands here, elsewhere the step has its own. A phone shows only the picture, without a drawn phone around it. */
+/** A place for the phone. On wide screens the travelling phone lands here, elsewhere the step has its own. A phone shows only the picture, up to the edges of the screen. */
 export function InPhone({ step, children, over, className = '' }: Screen & { className?: string }) {
   if (useStory().wide)
     return (
@@ -100,12 +100,14 @@ export function MoonDock({ step, className, own }: { step: number; className: st
   return own ? <Moon className={`aspect-square ${className}`} /> : null;
 }
 
+/** On phones they lie over the top of the picture. */
 export const Chips = ({
   label,
   names,
   at,
   pick,
   light,
+  className = '',
 }: {
   label: string;
   names: readonly string[];
@@ -113,15 +115,16 @@ export const Chips = ({
   pick: (index: number) => void;
   /** White on a dark background. */
   light?: boolean;
+  className?: string;
 }) => (
-  <div role="group" aria-label={label} className="flex flex-wrap gap-2 feed:-mx-5 feed:flex-none feed:flex-nowrap feed:overflow-x-auto feed:overscroll-x-contain feed:px-5 feed:[scrollbar-width:none]">
+  <div role="group" aria-label={label} className={`flex flex-wrap gap-2 feed:absolute feed:top-4 feed:left-1/2 feed:z-2 feed:-translate-x-1/2 feed:flex-nowrap feed:gap-0 feed:rounded-full feed:bg-plum/80 feed:p-1 ${className}`}>
     {names.map((name, index) => (
       <button
         key={name}
         type="button"
         aria-pressed={index === at}
         onClick={() => pick(index)}
-        className={`min-h-11 cursor-pointer rounded-full border-[1.5px] px-4.5 font-semibold feed:flex-none feed:px-4 transition-[background,color,transform] active:scale-95 ${
+        className={`min-h-11 cursor-pointer rounded-full border-[1.5px] px-4.5 font-semibold feed:border-0 feed:px-5 transition-[background,color,transform] active:scale-95 ${
           light
             ? index === at
               ? 'border-moon bg-moon text-plum'
@@ -143,7 +146,7 @@ export const colors = ['var(--color-plum)', 'var(--color-plum)', 'var(--color-vi
 /** One step: what it does on the left, and something to try on the right. */
 export function Step({ step, hint, children }: { step: number; hint?: string; children: React.ReactNode }) {
   const { wide, step: current, done, goTo, topic, trend, pick } = useStory();
-  const { title, text, hint: usual } = steps[step - 1];
+  const { title, text, short, hint: usual } = steps[step - 1];
   const box = useRef<HTMLElement>(null);
   const near = useInView(box);
   const dark = step === 5;
@@ -155,20 +158,16 @@ export function Step({ step, hint, children }: { step: number; hint?: string; ch
     <article
       ref={box}
       data-panel={step}
-      data-on={step === (current || 1)}
       data-away={wide ? current !== step : !near}
       inert={wide && current !== step}
       style={{ '--was': colors[step - 1], '--is': colors[step] } as React.CSSProperties}
       className={`rise gutter relative isolate grid gap-9 pt-[calc(4rem+5vw)] pb-20 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-center lg:gap-[4vw] wide:absolute wide:inset-x-0 wide:top-0 wide:bottom-14 wide:py-0 ${step < 3 ? 'text-moon' : step === 3 ? 'text-white' : 'text-plum'}`}>
-      <div className="page contents">
-      <div aria-hidden="true" className="hidden flex-none gap-1.5 feed:flex">
-        {steps.map(({ name }, index) => (
-          <i key={name} className={`h-1 flex-1 rounded-full bg-current ${index < step ? '' : 'opacity-25'}`} />
-        ))}
-      </div>
-      <div>
-        <h2 tabIndex={-1} className="display text-[clamp(2.1rem,min(3.9vw,7.4svh),4.2rem)] outline-none feed:text-[1.9rem]">{title}</h2>
-        <p className="mt-5 max-w-[34ch] text-xl leading-normal feed:mt-2 feed:max-w-none feed:text-[1.0625rem] feed:leading-snug feed:[@media(max-height:680px)]:sr-only">{text}</p>
+      <div className="feed:px-5 feed:pt-[min(3.5rem,6svh)] feed:pb-[min(1.75rem,3svh)]">
+        <h2 className="display text-[clamp(2.1rem,min(3.9vw,7.4svh),4.2rem)] feed:text-[min(9.4vw,2.6rem)]">{title}</h2>
+        <p className="mt-5 max-w-[34ch] text-xl leading-normal feed:mt-2.5 feed:text-lg feed:leading-snug feed:text-balance">
+          <span className="feed:hidden">{text}</span>
+          <span className="hidden feed:inline">{short}</span>
+        </p>
         {done.has(step) && (
           <button
             type="button"
@@ -177,28 +176,15 @@ export function Step({ step, hint, children }: { step: number; hint?: string; ch
             {next[step - 1]} <span aria-hidden="true">→</span>
           </button>
         )}
-          <p className={`mt-7 min-h-12 items-center gap-2.5 rounded-full py-2 pr-5 pl-4 font-semibold ${step % 2 ? 'feed:mt-2 feed:inline-flex feed:min-h-0 feed:gap-2 feed:bg-transparent feed:p-0 feed:text-inherit' : 'feed:hidden'} ${done.has(step) ? 'hidden' : 'inline-flex'} ${dark ? 'bg-plum text-white' : 'bg-sun text-plum'}`}>
+          <p className={`mt-7 min-h-12 items-center gap-2.5 rounded-full py-2 pr-5 pl-4 font-semibold feed:hidden ${done.has(step) ? 'hidden' : 'inline-flex'} ${dark ? 'bg-plum text-white' : 'bg-sun text-plum'}`}>
             <svg viewBox="0 0 24 24" className="nudge size-5 flex-none" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10m0 0a1.5 1.5 0 0 1 3 0v1m0-.5a1.5 1.5 0 0 1 3 0V12a1.5 1.5 0 0 1 3 0v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L4.3 14.5a1.5 1.5 0 0 1 2.6-1.5L9 15" />
             </svg>
             {hint ?? usual}
           </p>
-        {step === 1 && <p className="mt-4 text-[0.9375rem] text-mist feed:mt-1.5">The screens, trends and numbers are examples.</p>}
+        {step === 1 && <p className="mt-4 text-[0.9375rem] text-mist feed:absolute feed:inset-x-0 feed:bottom-4 feed:text-center feed:text-sm">The screens, trends and numbers are examples.</p>}
       </div>
       {children}
-      <div className="onward sticky bottom-0 order-9 -mx-5 mt-auto hidden flex-none gap-2.5 bg-(--is) px-5 pt-2 pb-4 feed:flex">
-        {step > 1 && (
-          <button type="button" onClick={() => goTo(step - 1)} aria-label="Back" className="grid size-13 flex-none cursor-pointer place-items-center rounded-full border-[1.5px] border-current active:scale-95">
-            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </button>
-        )}
-        <button type="button" onClick={onward} className={`min-h-13 flex-1 cursor-pointer rounded-full px-5 text-lg font-bold active:scale-98 ${step < 4 ? 'bg-moon text-plum' : 'bg-plum text-white'}`}>
-          {next[step - 1]} <span aria-hidden="true">→</span>
-        </button>
-      </div>
-      </div>
     </article>
   );
 }

@@ -3,7 +3,7 @@ import { useInView, useMotionValue } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Moon } from '@/components/moon';
-import { feed, scroller } from '@/components/smooth';
+import { scroller } from '@/components/smooth';
 import { Demo } from '@/demo/demo';
 import { Edit } from './edit';
 import { Film } from './film';
@@ -59,20 +59,6 @@ export function Journey() {
   const [step, setStep] = useState(0);
   const [phone, setPhone] = useState<HTMLElement | null>(null);
 
-  // On phones a swipe to the side changes the step too, except where something can be dragged that way.
-  const touched = useRef<{ x: number; y: number } | null>(null);
-  const press = ({ target, touches }: React.TouchEvent) => {
-    const { clientX: x, clientY: y } = touches[0];
-    touched.current = matchMedia(feed).matches && !(target as Element).closest('[data-panel="0"], input, [role=group], [data-dock]') ? { x, y } : null;
-  };
-  const release = ({ changedTouches }: React.TouchEvent) => {
-    if (!touched.current) return;
-    const { clientX, clientY } = changedTouches[0];
-    const x = clientX - touched.current.x;
-    const to = (step || 1) + (x < 0 ? 1 : -1);
-    if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(clientY - touched.current.y) && to > 0 && to <= last) goTo(to);
-  };
-
   const opening = useRef<HTMLDivElement>(null);
   const near = useInView(opening);
   const away = wide ? step > 0 : !near;
@@ -100,14 +86,10 @@ export function Journey() {
   };
   const goTo = (one: number) => {
     if (wide) stage.current!.dispatchEvent(new CustomEvent('go', { detail: one }));
-    else {
-      setStep(one);
-      requestAnimationFrame(() => {
-        const panel = document.querySelector(`[data-panel="${one}"]`)!;
-        if (matchMedia(feed).matches) panel.querySelector('h2')!.focus({ preventScroll: true });
-        panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      });
-    }
+    else
+      document
+        .querySelector(`[data-panel="${one}"]`)!
+        .scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
   useEffect(() => {
@@ -350,7 +332,7 @@ export function Journey() {
   ));
   return (
     <StoryContext value={story}>
-      <section ref={section} onTouchStart={press} onTouchEnd={release} aria-label="How it works" className={`relative bg-plum ${wide ? 'wide' : ''}`} style={wide ? { height: `calc(100svh + ${last + rest} * max(92svh, 620px))` } : undefined}>
+      <section ref={section} aria-label="How it works" className={`relative bg-plum ${wide ? 'wide' : ''}`} style={wide ? { height: `calc(100svh + ${last + rest} * max(92svh, 620px))` } : undefined}>
         {/* On wide screens the link to this part has to land inside the first step. */}
         {wide && <div id="how" className="absolute" style={{ top: `calc(${1 + rest / 2} * max(92svh, 620px))` }} />}
         <div ref={stage} className="wide:sticky wide:top-0 wide:h-svh wide:overflow-hidden">
@@ -370,7 +352,7 @@ export function Journey() {
             </div>
           )}
 
-          <div ref={opening} data-panel="0" data-away={away} inert={wide && step !== 0} className="relative isolate overflow-hidden bg-plum pt-20 feed:pt-19 wide:absolute wide:inset-0 wide:pt-[max(4rem,8svh)] wide:bg-transparent">
+          <div ref={opening} data-panel="0" data-away={away} inert={wide && step !== 0} className="relative isolate overflow-hidden bg-plum pt-20 wide:absolute wide:inset-0 wide:pt-[max(4rem,8svh)] wide:bg-transparent">
             {!wide && (
               <div aria-hidden="true" className="absolute inset-x-0 top-96 bottom-0 -z-10 lg:top-0 lg:left-[54%] feed:hidden">
                 {field.slice(0, 44)}

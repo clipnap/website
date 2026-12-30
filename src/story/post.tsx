@@ -52,10 +52,10 @@ export function Post() {
   const arrive = { initial: still ? (false as const) : { scale: 0.6, y: 24, opacity: 0 }, animate: { scale: 1, y: 0, opacity: 1 }, transition: { type: 'spring', stiffness: 300, damping: 20 } as const };
   return (
     <Step step={6}>
-      <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:contents wide:gap-[3.4vw]">
+      <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:relative feed:flex feed:min-h-0 feed:flex-1 feed:flex-col feed:items-stretch feed:gap-0 wide:gap-[3.4vw]">
         <InPhone
           step={6}
-          className="mx-auto h-[26rem] wide:h-[min(64svh,42vw)]"
+          className="mx-auto h-[26rem] [--zoom:138%] wide:h-[min(64svh,42vw)]"
           over={
             posted &&
             !still && (
@@ -76,12 +76,13 @@ export function Post() {
             )
           }>
           <Speaker talking={posted ? 0.8 : 0.3} speaking={posted && count < likes} />
-          <div className={talk ? 'feed:hidden' : ''}>
+          <div className="feed:hidden">
             <Caption said={speech(idea.hook).filter(({ out }) => !out)} at={2} />
           </div>
         </InPhone>
-        <div className="relative feed:contents">
+        <div className="relative feed:absolute feed:inset-x-0 feed:bottom-0 feed:grid feed:bg-linear-to-t feed:from-plum feed:from-60% feed:to-transparent feed:px-5 feed:pt-16 feed:pb-7 feed:text-white">
           <Chips
+            className="feed:hidden"
             label="How much runs by itself"
             names={levels.map(({ name }) => name)}
             at={level}
@@ -90,21 +91,21 @@ export function Post() {
               back();
             }}
           />
-          <div className="mt-6 min-h-36 feed:order-1 feed:mt-0 feed:min-h-26" aria-live="polite">
+          <div className="mt-6 min-h-36 feed:mt-0 feed:min-h-0 feed:text-center" aria-live="polite">
             {posted ? (
               <>
-                <p className="display text-[clamp(1.9rem,3vw,3rem)] feed:text-[1.6rem]">It’s out</p>
+                <p className="display text-[clamp(1.9rem,3vw,3rem)] feed:text-[2.2rem]">It’s out</p>
                 <p className="mt-2 text-xl" aria-hidden="true">
-                  <b className="display text-[2.4rem] feed:text-[1.6rem] text-wine tabular-nums">{count}</b> likes
+                  <b className="display text-[2.4rem] feed:text-[1.6rem] text-wine tabular-nums feed:text-blush">{count}</b> likes
                 </p>
-                <p className="mt-1 text-lg">{after}</p>
+                <p className="mt-1 text-lg feed:hidden">{after}</p>
               </>
             ) : (
               <>
-                <p className="display text-[clamp(1.9rem,3vw,3rem)] feed:text-[1.6rem]">
+                <p className="display text-[clamp(1.9rem,3vw,3rem)] feed:text-[min(8.4vw,2.2rem)]">
                   {days[slot.day]}, {hour(slot.minutes)}
                 </p>
-                <p className="mt-3 max-w-[34ch] text-lg feed:mt-1.5 leading-normal">{text}</p>
+                <p className="mt-3 max-w-[34ch] text-lg leading-normal feed:mx-auto feed:mt-1.5">{text}</p>
               </>
             )}
           </div>
@@ -115,13 +116,13 @@ export function Post() {
               setPosted(true);
               finish(6);
             }}
-            className="min-h-12 cursor-pointer rounded-[13px] bg-plum px-5 font-bold feed:order-2 feed:bg-raspberry text-white transition-transform hover:scale-104 hover:bg-violet active:scale-95">
+            className="min-h-12 cursor-pointer rounded-[13px] bg-plum px-5 font-bold feed:mt-5 feed:min-h-13 feed:bg-raspberry text-white transition-transform hover:scale-104 hover:bg-violet active:scale-95">
             {posted ? 'Again' : button}
           </button>
-          <div className="mt-7 feed:relative feed:-mb-3.5 feed:mt-0 feed:h-0 wide:min-h-36" aria-live="polite">
+          <div className="mt-7 feed:order-first feed:mt-0 feed:mb-5 wide:min-h-36" aria-live="polite">
             {talk > 0 && (
-              <div className="grid gap-2 feed:absolute feed:inset-x-3 feed:bottom-19">
-                <motion.p {...arrive} className={`${bubble} rounded-bl-sm bg-white font-bold`}>
+              <div className="grid gap-2">
+                <motion.p {...arrive} className={`${bubble} rounded-bl-sm bg-white font-bold feed:text-plum`}>
                   {about.comment}
                 </motion.p>
                 {talk > 1 && (

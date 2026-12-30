@@ -53,17 +53,17 @@ export function Learn() {
 
   return (
     <Step step={7}>
-      <div ref={box} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 gap-y-7 feed:gap-4 wide:gap-x-[3vw] wide:gap-y-[3.4svh]">
-        <InPhone step={7} className="h-[13rem] justify-self-center feed:col-span-2 feed:h-[clamp(12.5rem,100svh-35rem,20rem)]! feed:justify-self-stretch sm:h-[16rem] wide:h-[42svh]">
+      <div ref={box} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-6 gap-y-7 feed:flex feed:min-h-0 feed:flex-1 feed:flex-col feed:items-stretch feed:gap-0 wide:gap-x-[3vw] wide:gap-y-[3.4svh]">
+        <InPhone step={7} className="h-[13rem] justify-self-center feed:hidden sm:h-[16rem] wide:h-[42svh]">
           <Speaker speaking={x > 0 && x < 400} />
           <Caption said={words} at={Math.min(words.length - 1, Math.floor((x / 400) * words.length))} />
         </InPhone>
-        <div className="min-w-0 feed:col-span-2">
-          <p className="display text-[clamp(1.3rem,2vw,2rem)] tabular-nums">
-            {watching}% still watching at {time}
+        <div className="min-w-0 feed:contents">
+          <p className="display text-[clamp(1.3rem,2vw,2rem)] tabular-nums feed:px-5">
+            <span className="feed:block feed:text-[min(27vw,7rem)] feed:leading-[0.95] feed:text-raspberry">{watching}%</span> still watching at {time}
           </p>
-          <div className="relative mt-3 h-36 rounded-lg feed:h-26 wide:h-[30svh] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-blush">
-            <svg viewBox="0 0 400 230" preserveAspectRatio="none" className="size-full overflow-visible" aria-hidden="true">
+          <div className="relative mt-3 h-36 rounded-lg feed:order-1 feed:mt-2 feed:h-auto feed:min-h-0 feed:flex-1 feed:rounded-none wide:h-[30svh] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-blush">
+            <svg viewBox="0 0 400 230" preserveAspectRatio="none" className="size-full overflow-visible feed:absolute feed:inset-0" aria-hidden="true">
               <clipPath id="watched">
                 <rect width={x} height="230" />
               </clipPath>
@@ -93,7 +93,7 @@ export function Learn() {
             />
           </div>
         </div>
-        <div role="img" aria-label="Profile score 70 out of 100" className="relative grid w-32 place-items-center feed:w-26 sm:w-44 justify-self-center wide:w-[24svh]">
+        <div role="img" aria-label="Profile score 70 out of 100" className="relative grid w-32 place-items-center feed:hidden sm:w-44 justify-self-center wide:w-[24svh]">
           <MoonDock step={7} className="absolute inset-[14%]" />
           <svg viewBox="0 0 100 100" className="relative w-full" aria-hidden="true">
             <circle cx="50" cy="50" r="45" fill="none" stroke="#e4dbe7" strokeWidth="9" />
@@ -118,8 +118,8 @@ export function Learn() {
             </text>
           </svg>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-plum p-4 pl-5 text-white">
-          <p className="flex-1 basis-60 font-display text-xl leading-tight font-extrabold tracking-tight">{lesson}</p>
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-plum p-4 pl-5 text-white feed:block feed:min-h-20 feed:bg-transparent feed:px-5 feed:pt-3 feed:pb-0 feed:text-slate">
+          <p className="flex-1 basis-60 font-display text-xl leading-tight font-extrabold tracking-tight feed:font-sans feed:text-lg feed:text-balance feed:font-normal feed:tracking-normal">{lesson}</p>
           <button
             type="button"
             className="button feed:hidden"

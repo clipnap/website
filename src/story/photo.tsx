@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { tool } from './edit';
-import { Chips, InPhone, useStill, useStory } from './story';
+import { feed } from '@/components/smooth';
+import { Chips, InPhone, useMedia, useStill, useStory } from './story';
 import { Title } from './talk';
 
 type Look = { light: number; angle: number; sock: boolean; text: boolean };
@@ -36,7 +37,9 @@ const Shot = ({ look, thing, take }: { look: Look; thing: string; take?: () => v
 
 export function Photo() {
   const { about, idea, finish } = useStory();
-  const [way, setWay] = useState(0);
+  const [chosen, setChosen] = useState(0);
+  // Phones show only the shortest way: one tap, then compare.
+  const way = useMedia(feed) ? 2 : chosen;
   const [look, setLook] = useState(taken);
   // Fixes made by "Do it for me" so far. After the last one the visitor can compare.
   const [auto, setAuto] = useState(-1);
@@ -52,7 +55,7 @@ export function Photo() {
 
   const reset = (next = way) => {
     clearTimeout(timer.current);
-    setWay(next);
+    setChosen(next);
     setLook(taken);
     setAuto(-1);
   };
@@ -71,7 +74,7 @@ export function Photo() {
 
   return (
     <>
-      <InPhone step={3} className="mx-auto h-[26rem] feed:min-h-68! wide:h-[min(62svh,40vw)]">
+      <InPhone step={3} className="mx-auto h-[26rem] wide:h-[min(62svh,40vw)]">
         <div className="relative size-full overflow-hidden bg-plum">
             <Shot look={look} thing={about.name} take={compare ? undefined : () => setLook({ ...look, sock: false })} />
             {compare && (
@@ -80,7 +83,7 @@ export function Photo() {
               </div>
             )}
             <p
-              className={`pointer-events-none absolute inset-x-[7%] rounded-[3cqw] bg-plum px-[4cqw] py-[3cqw] font-display text-[7.4cqw] leading-[1.12] font-extrabold text-white top-[11%] feed:top-[6%] transition-[translate,opacity] duration-400 ${look.text ? '' : '-translate-y-6 opacity-0'}`}>
+              className={`pointer-events-none absolute inset-x-[7%] rounded-[3cqw] bg-plum px-[4cqw] py-[3cqw] font-display text-[7.4cqw] leading-[1.12] font-extrabold text-white top-[11%] feed:top-20 transition-[translate,opacity] duration-400 ${look.text ? '' : '-translate-y-6 opacity-0'}`}>
               {idea.hook}
             </p>
             {compare && (
@@ -100,11 +103,11 @@ export function Photo() {
             )}
         </div>
       </InPhone>
-      <div className="overflow-clip rounded-3xl bg-plum p-5 text-moon sm:p-6">
-        <Chips light label="How to edit the photo" names={['On your own', 'With help', 'Do it for me']} at={way} pick={reset} />
-        <div className="mt-5 min-h-56 feed:mt-4 feed:min-h-34">
+      <div className="overflow-clip rounded-3xl bg-plum p-5 text-moon feed:relative feed:z-1 feed:-mt-8 feed:rounded-b-none feed:rounded-t-[2rem] feed:px-5 feed:pt-6 feed:pb-7 sm:p-6">
+        <Chips light className="feed:hidden" label="How to edit the photo" names={['On your own', 'With help', 'Do it for me']} at={way} pick={reset} />
+        <div className="mt-5 min-h-56 feed:mt-0 feed:min-h-33">
           {way === 0 && (
-            <div className="grid gap-4 font-semibold feed:grid-cols-2 feed:gap-x-5 feed:gap-y-3">
+            <div className="grid gap-4 font-semibold">
               <label className="grid gap-1">
                 Light
                 <input id="light" type="range" min={0} max={100} value={look.light} onChange={(event) => setLook({ ...look, light: Number(event.target.value) })} className="h-7 w-full cursor-ew-resize accent-pink" />
@@ -135,7 +138,7 @@ export function Photo() {
             </div>
           )}
           {way === 1 && (
-            <ul className="grid gap-2 feed:grid-cols-2">
+            <ul className="grid gap-2">
               {fixes.map(({ wrong, fix, look: right, ok }) => {
                 const fixed = ok(look);
                 const keys = Object.keys(right) as (keyof Look)[];
@@ -145,7 +148,7 @@ export function Photo() {
                       type="button"
                       aria-pressed={fixed}
                       onClick={() => setLook({ ...look, ...(fixed ? Object.fromEntries(keys.map((key) => [key, taken[key]])) : right) })}
-                      className={`${tool} group flex w-full items-center justify-between gap-3 text-left feed:h-full feed:flex-col feed:items-start feed:justify-center feed:gap-0 feed:px-3 feed:py-1.5 feed:text-[0.9375rem] feed:leading-snug`}>
+                      className={`${tool} group flex w-full items-center justify-between gap-3 text-left`}>
                       {wrong}
                       <b className="text-blush group-aria-pressed:text-plum">{fixed ? 'Done' : fix}</b>
                     </button>
@@ -159,11 +162,11 @@ export function Photo() {
               <Title>{compare ? 'Done. Drag to compare.' : auto > 0 ? fixes[Math.min(auto, fixes.length) - 1].said : 'You took the photo. That was your part.'}</Title>
               {compare && <p className="mt-2 text-lg">Your original photo stays as it was.</p>}
               {compare ? (
-                <button type="button" className={`${tool} mt-5`} onClick={() => reset()}>
+                <button type="button" className={`${tool} mt-5 feed:hidden`} onClick={() => reset()}>
                   Start over
                 </button>
               ) : (
-                <button type="button" className="button mt-5 disabled:opacity-60" disabled={auto >= 0} onClick={() => run()}>
+                <button type="button" className="button mt-5 feed:w-full disabled:opacity-60" disabled={auto >= 0} onClick={() => run()}>
                   Edit my photo
                 </button>
               )}

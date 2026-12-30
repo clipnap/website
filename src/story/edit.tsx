@@ -15,7 +15,7 @@ export function Edit() {
   const [photo, setPhoto] = useState(0);
   return (
     <Step step={3} hint={photo ? 'Tap the sock to take it out' : undefined}>
-      <div className="relative grid gap-5 feed:contents">
+      <div className="relative grid gap-5 feed:gap-0 feed:flex feed:min-h-0 feed:flex-1 feed:flex-col">
         <Chips light label="What to edit" names={['Video', 'Photo']} at={photo} pick={setPhoto} />
         <div className="relative grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] feed:contents wide:gap-[2.4vw]">{photo ? <Photo /> : <Video />}</div>
       </div>
@@ -65,18 +65,18 @@ function Video() {
 
   return (
     <>
-      <InPhone step={3} className="mx-auto h-[26rem] wide:h-[min(62svh,40vw)]">
+      <InPhone step={3} className="mx-auto h-[26rem] [--lift:-6%] [--zoom:155%] wide:h-[min(62svh,40vw)]">
         <Speaker speaking={!!word && word.out !== 'pause'} asleep={word?.out === 'pause'} />
         <Caption said={playing ? left : left.filter(({ out }) => !out)} at={playing ? at : Math.min(2, left.length - 1)} />
       </InPhone>
-      <div className="rounded-3xl bg-plum p-5 text-moon feed:grid feed:grid-cols-[1fr_auto] feed:items-center feed:p-4 sm:p-6">
-        <p className="display flex items-baseline gap-3 text-[2.1rem] tabular-nums feed:gap-2 feed:text-[1.6rem]" aria-live="polite">
+      <div className="rounded-3xl bg-plum p-5 text-moon feed:relative feed:z-1 feed:-mt-8 feed:rounded-b-none feed:rounded-t-[2rem] feed:px-5 feed:pt-6 feed:pb-7 feed:grid feed:grid-cols-[1fr_auto] feed:items-center sm:p-6">
+        <p className="display flex items-baseline gap-3 text-[2.1rem] tabular-nums feed:gap-2 feed:text-[1.9rem]" aria-live="polite">
           {cut.size > 0 && <s className="text-[0.7em] text-mist decoration-raspberry decoration-3">{lasts(said)} s</s>}
           <motion.span key={lasts(left)} initial={still ? false : { y: -10, opacity: 0.4 }} animate={{ y: 0, opacity: 1 }}>
             {lasts(left)} s
           </motion.span>
         </p>
-        <ul className="mt-4 flex flex-wrap gap-1.5 feed:order-last feed:col-span-2 feed:mt-3 feed:gap-1">
+        <ul className="mt-4 flex flex-wrap gap-1.5 feed:order-last feed:col-span-2 feed:mt-4 feed:gap-1">
           {said.map(({ text, out }, index) => (
             <li key={index}>
               <button
@@ -94,7 +94,7 @@ function Video() {
           ))}
         </ul>
         <div className="mt-5 flex flex-wrap gap-2 feed:mt-0">
-          <button type="button" className="button min-h-11! feed:px-3.5" onClick={auto}>
+          <button type="button" className="button min-h-11!" onClick={auto}>
             {waste.length ? 'Cut it for me' : 'Put it all back'}
           </button>
           <button type="button" className={`${tool} feed:hidden`} disabled={!kept.length} onClick={() => (playing ? halt() : start(left))}>

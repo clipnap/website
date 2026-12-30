@@ -65,13 +65,13 @@ export function Week() {
 
   return (
     <Step step={5}>
-      <div className="relative feed:flex feed:flex-1 feed:flex-col">
+      <div className="relative feed:flex feed:min-h-0 feed:flex-1 feed:flex-col">
         <Screen step={5}>
           <Speaker talking={0.3} />
         </Screen>
-        <div ref={week} className="relative grid h-[min(30rem,58svh)] min-h-88 grid-cols-7 feed:h-auto feed:min-h-84 feed:flex-1 overflow-hidden rounded-3xl bg-white shadow-[0_40px_60px_-40px_#4a2447] feed:shadow-none">
+        <div ref={week} className="relative grid h-[min(30rem,58svh)] min-h-88 grid-cols-7 feed:h-auto feed:min-h-0 feed:flex-1 feed:rounded-b-none feed:rounded-t-[2rem] overflow-hidden rounded-3xl bg-white shadow-[0_40px_60px_-40px_#4a2447] feed:shadow-none">
           {days.map((name, index) => (
-            <div key={name} className={`border-l border-line pt-3 text-center font-semibold transition-colors first:border-l-0 ${over === index ? 'bg-petal' : ''}`}>
+            <div key={name} className={`border-l border-line pt-3 text-center feed:pt-5 font-semibold transition-colors first:border-l-0 ${over === index ? 'bg-petal' : ''}`}>
               {name.slice(0, 3)}
             </div>
           ))}
@@ -112,7 +112,7 @@ export function Week() {
             <span className="py-0.5 text-[0.8125rem]">Yours</span>
           </motion.button>
         </div>
-        <p role="status" className="relative mt-4 min-h-14 rounded-2xl bg-plum px-5 py-4 leading-snug text-white">
+        <p role="status" className="relative mt-4 min-h-14 rounded-2xl bg-plum px-5 py-4 leading-snug text-white feed:mt-0 feed:min-h-27 feed:rounded-none feed:border-t feed:border-line feed:bg-white feed:text-lg feed:text-plum">
           <b>
             {days[day]}, {hour(minutes)}.
           </b>{' '}
