@@ -53,7 +53,7 @@ export function Ideas() {
                 aria-pressed={index === trend}
                 onClick={() => tried(topic, index)}
                 style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, ['--depth' as string]: size / 3, animationDelay: `${-index * 1.7}s` }}
-                className={`trend absolute grid aspect-square cursor-pointer place-content-center rounded-full p-[7%] text-center text-balance text-[clamp(0.875rem,1.15vw,1.125rem)] feed:p-[9%] leading-[1.1] font-extrabold transition-[background,color,box-shadow] duration-300 ${
+                className={`trend absolute grid aspect-square cursor-pointer place-content-center rounded-full p-[7%] text-center text-balance text-[clamp(0.875rem,1.15vw,1.125rem)] feed:px-3 feed:py-1 leading-[1.1] font-extrabold transition-[background,color,box-shadow] duration-300 ${
                   index === trend
                     ? 'bg-raspberry text-white shadow-[0_0_0_6px_#d91f6355]'
                     : up
