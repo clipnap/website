@@ -44,7 +44,7 @@ export function Ideas() {
       <div className="grid justify-items-center gap-6 feed:contents wide:grid-cols-[minmax(0,1fr)_auto] wide:items-center wide:gap-[2vw]">
         <div className="grid w-full justify-items-center gap-6 feed:contents">
           <Chips light className="feed:hidden" label="Topic" names={topics.map(({ name }) => name)} at={topic} pick={(index) => tried(index, trend === 3 ? 0 : trend)} />
-          <div data-look className="relative grid w-[min(100%,25rem)] place-items-center feed:my-auto feed:w-[min(90vw,100svh-24rem)] feed:self-center wide:w-auto">
+          <div data-look className="relative grid w-[min(100%,25rem)] place-items-center feed:my-auto feed:w-[min(90vw,max(100svh,41rem)-24rem)] feed:self-center wide:w-auto">
             <MoonDock own step={1} className="relative w-full wide:w-[min(60svh,34vw)]" />
             {trends.map(({ name, rising: up, x, y, size }, index) => (
               <button
@@ -53,7 +53,7 @@ export function Ideas() {
                 aria-pressed={index === trend}
                 onClick={() => tried(topic, index)}
                 style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, ['--depth' as string]: size / 3, animationDelay: `${-index * 1.7}s` }}
-                className={`trend absolute grid aspect-square cursor-pointer place-content-center rounded-full p-[7%] text-center text-balance text-[clamp(0.875rem,1.15vw,1.125rem)] feed:px-3 feed:py-1 leading-[1.1] font-extrabold transition-[background,color,box-shadow] duration-300 ${
+                className={`trend absolute grid aspect-square cursor-pointer place-content-center rounded-full p-[7%] text-center text-balance text-[clamp(0.875rem,1.15vw,1.125rem)] feed:px-[calc(var(--depth)*1px)] feed:py-1 leading-[1.1] font-extrabold transition-[background,color,box-shadow] duration-300 ${
                   index === trend
                     ? 'bg-raspberry text-white shadow-[0_0_0_6px_#d91f6355]'
                     : up
