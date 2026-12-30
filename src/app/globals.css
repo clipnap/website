@@ -426,9 +426,9 @@ main:not(:has(.wide)) .rise::before {
     overflow: hidden;
   }
   html:has([data-panel]) body {
-    /* One pixel short on purpose: Chrome hides its address bar for a scroller that fills the window, and every screen would
-       change its height in the middle of a swipe. */
-    --screen: calc(100dvh - 1px);
+    /* One pixel too tall on purpose: Chrome hides its address bar for a scroller that fits the window exactly, and every
+       screen would change its height in the middle of a swipe. One pixel too short leaves a white line at the bottom. */
+    --screen: calc(100dvh + 1px);
     position: relative;
     height: var(--screen);
     overflow: hidden auto;
