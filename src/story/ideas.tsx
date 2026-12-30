@@ -44,7 +44,7 @@ export function Ideas() {
       <div className="grid justify-items-center gap-6 feed:contents wide:grid-cols-[minmax(0,1fr)_auto] wide:items-center wide:gap-[2vw]">
         <div className="grid w-full justify-items-center gap-6 feed:contents">
           <Chips light className="feed:hidden" label="Topic" names={topics.map(({ name }) => name)} at={topic} pick={(index) => tried(index, trend === 3 ? 0 : trend)} />
-          <div data-look className="relative grid w-[min(100%,25rem)] place-items-center feed:my-auto feed:w-[min(90vw,max(100svh,41rem)-24rem)] feed:self-center wide:w-auto">
+          <div data-look className="relative grid w-[min(100%,25rem)] place-items-center feed:my-auto feed:w-[min(90vw,100svh-24rem)] feed:[@media(max-height:655px)]:w-[min(90vw,max(100svh,34rem)-20.5rem)] feed:self-center wide:w-auto">
             <MoonDock own step={1} className="relative w-full wide:w-[min(60svh,34vw)]" />
             {trends.map(({ name, rising: up, x, y, size }, index) => (
               <button

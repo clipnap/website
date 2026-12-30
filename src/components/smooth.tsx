@@ -13,7 +13,12 @@ export const scroller: { lenis?: Lenis } = {};
 export function Smooth() {
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia(feed).matches) return;
-    const lenis = (scroller.lenis = new Lenis({ autoRaf: true, anchors: true }));
+    const lenis = (scroller.lenis = new Lenis({
+      autoRaf: true,
+      anchors: true,
+      // A window made narrow later scrolls as on phones, without this.
+      virtualScroll: () => !matchMedia(feed).matches,
+    }));
     let frame = 0;
     const look = ({ clientX, clientY }: PointerEvent) => {
       frame ||= requestAnimationFrame(() => {

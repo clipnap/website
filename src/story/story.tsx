@@ -164,7 +164,7 @@ export function Step({ step, hint, children }: { step: number; hint?: string; ch
       className={`rise gutter relative isolate grid gap-9 pt-[calc(4rem+5vw)] pb-20 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-center lg:gap-[4vw] wide:absolute wide:inset-x-0 wide:top-0 wide:bottom-14 wide:py-0 ${step < 3 ? 'text-moon' : step === 3 ? 'text-white' : 'text-plum'}`}>
       <div className="feed:px-5 feed:pt-[min(3.5rem,6svh)] feed:pb-[min(1.75rem,3svh)]">
         <h2 className="display text-[clamp(2.1rem,min(3.9vw,7.4svh),4.2rem)] feed:text-[min(9.4vw,2.6rem)]">{title}</h2>
-        <p className="mt-5 max-w-[34ch] text-xl leading-normal feed:mt-2.5 feed:text-lg feed:leading-snug feed:text-balance">
+        <p className="mt-5 max-w-[34ch] text-xl leading-normal feed:mt-2.5 feed:text-lg feed:leading-snug feed:text-balance feed:[@media(max-height:655px)]:sr-only">
           <span className="feed:hidden">{text}</span>
           <span className="hidden feed:inline">{short}</span>
         </p>

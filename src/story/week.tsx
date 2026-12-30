@@ -47,17 +47,20 @@ export function Week() {
     const { offsetWidth, offsetHeight } = week.current!;
     return { day: day + Math.round(x.get() / (offsetWidth / 7)), minutes: minutes + (y.get() / offsetHeight / span) * 100 * (latest - first) };
   };
+  const release = () => {
+    setOver(-1);
+    animate(x, 0, { type: 'spring', stiffness: 400, damping: 26 });
+    animate(y, 0, { type: 'spring', stiffness: 400, damping: 26 });
+  };
   const drop = () => {
     const { offsetWidth: width, offsetHeight: height } = week.current!;
     const to = aim();
     const close = to.day === best.day && Math.abs(to.minutes - best.minutes) <= 50;
     const next = move(to.day, close ? best.minutes : Math.round(to.minutes / 30) * 30);
-    setOver(-1);
     // The video keeps its place under the finger, then glides to the nearest half hour.
     x.jump(x.get() - ((next.day - day) * width) / 7);
     y.jump(y.get() - ((top(next.minutes) - top(minutes)) / 100) * height);
-    animate(x, 0, { type: 'spring', stiffness: 400, damping: 26 });
-    animate(y, 0, { type: 'spring', stiffness: 400, damping: 26 });
+    release();
   };
   const keys: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] };
   const tile = 'absolute flex h-[15%] w-[13.1%] flex-col items-center justify-center rounded-xl text-[0.8125rem] leading-tight font-bold sm:text-base';
@@ -92,7 +95,8 @@ export function Week() {
             dragElastic={0.05}
             dragMomentum={false}
             onDrag={() => setOver(within(aim().day, 0, 6))}
-            onDragEnd={drop}
+            // On phones a finger moving up or down changes the screen, and the browser takes the drag away.
+            onDragEnd={(event) => (event.type === 'pointercancel' ? release() : drop())}
             onKeyDown={(event) => {
               const by = keys[event.key];
               if (!by) return;
@@ -102,7 +106,7 @@ export function Week() {
             whileHover={{ scale: 1.07 }}
             whileDrag={{ scale: 1.18, rotate: -4, zIndex: 5, boxShadow: '0 18px 28px -8px rgba(27,19,32,.6)' }}
             aria-label={`Your video, ${days[day]}, ${hour(minutes)}. Move it with the arrow keys.`}
-            className={`${tile} cursor-grab touch-none overflow-hidden bg-plum text-white select-none active:cursor-grabbing`}
+            className={`${tile} cursor-grab touch-none feed:touch-pan-y! overflow-hidden bg-plum text-white select-none active:cursor-grabbing`}
             style={{ x, y, ...at(day, minutes) }}>
             <span className="pointer-events-none min-h-0 w-full flex-1 overflow-hidden">
               <span className="-mt-[35%] block aspect-[9/16]">

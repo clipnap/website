@@ -144,7 +144,8 @@ export function Demo({ away }: { away: boolean }) {
   useEffect(() => {
     if (still()) return;
     const scrolled = () => (moved.current = performance.now());
-    addEventListener('scroll', scrolled, { passive: true });
+    // On phones the body scrolls, and only a capturing listener hears that.
+    addEventListener('scroll', scrolled, { passive: true, capture: true });
     const start = () => {
       if (document.hidden) return;
       document.removeEventListener('visibilitychange', start);
@@ -154,7 +155,7 @@ export function Demo({ away }: { away: boolean }) {
     document.addEventListener('visibilitychange', start);
     start();
     return () => {
-      removeEventListener('scroll', scrolled);
+      removeEventListener('scroll', scrolled, { capture: true });
       document.removeEventListener('visibilitychange', start);
       clearTimeout(timer.current);
     };

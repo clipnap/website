@@ -386,21 +386,48 @@ main:not(:has(.wide)) .rise::before {
 }
 
 /*
- * Phones. Every step is one screen of colour with one picture that reaches the edges, and the page scrolls as any other.
- * Nothing here may repaint while it scrolls: no scroll snapping, no moving clip paths or shadows.
+ * Phones. Every step is one screen of colour with one picture that reaches the edges. One swipe is one screen, as in TikTok.
+ * The body scrolls instead of the page, so the browser's bars stay put and a screen always fits. Nothing here may repaint
+ * while it scrolls: no moving clip paths or shadows.
  */
 @media (max-width: 639px) {
+  html:has([data-panel]) {
+    height: 100%;
+    overflow: hidden;
+  }
+  html:has([data-panel]) body {
+    /* One pixel short on purpose: Chrome hides its address bar for a scroller that fills the window, and every screen would
+       change its height in the middle of a swipe. */
+    --screen: calc(100dvh - 1px);
+    position: relative;
+    height: var(--screen);
+    overflow: hidden auto;
+  }
+  /* Only for fingers. One notch of a mouse wheel is too short to leave a screen and would be pulled back. */
+  @media (pointer: coarse) {
+    html:has([data-panel]) body {
+      scroll-snap-type: y mandatory;
+    }
+  }
+  /* What follows the steps is one tall area, inside which scrolling is free. */
+  main [data-panel],
+  .rest {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  html:has([data-panel]) footer {
+    scroll-snap-align: end;
+  }
   main [data-panel] {
     display: flex;
     flex-direction: column;
     gap: 0;
-    height: max(100svh, 35rem);
+    height: max(var(--screen), 34rem);
     padding: 0;
     /* Hearts and words flying off the picture must not make the page wider than the phone. */
     overflow: clip;
   }
   main .rise.rise {
-    height: max(100svh, 41rem);
     background: var(--is);
     /* Steps far away cost nothing. */
     content-visibility: auto;
@@ -461,7 +488,7 @@ main:not(:has(.wide)) .rise::before {
   }
 }
 @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
-  html {
+  html:has([data-panel]) body {
     scroll-behavior: smooth;
   }
 }
