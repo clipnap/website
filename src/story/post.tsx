@@ -120,6 +120,7 @@ export function Post() {
             {posted ? 'Again' : button}
           </button>
           <div className="mt-7 feed:order-first feed:mt-0 feed:mb-5 wide:min-h-36" aria-live="polite">
+            {posted && <p className="mb-2.5 text-lg leading-snug feed:hidden">“Comment {about.comment} and I’ll send you the details.”</p>}
             {talk > 0 && (
               <div className="grid gap-2">
                 <motion.p {...arrive} className={`${bubble} rounded-bl-sm bg-white font-bold feed:text-plum`}>
